@@ -23,10 +23,22 @@ android {
     }
 
     buildTypes {
+        // Staging: the build testers install. Its own app ID, so it sits next to the production
+        // app on the same phone with a separate database. Launcher name comes from src/debug/res.
+        debug {
+            isDebuggable = true
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+        }
+        // Production: the release candidate / demo build. The app is not published, so it is signed
+        // with Android's debug key just to make the APK installable. A store release would need its
+        // own release keystore instead.
         release {
-            optimization {
-                enable = false
+            isDebuggable = false
+            optimization { // https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
+                enable = true // Enables code and resource optimizations.
             }
+            signingConfig = signingConfigs.getByName("debug") // https://developer.android.com/studio/publish/app-signing
         }
     }
     compileOptions {
