@@ -88,7 +88,7 @@ internal fun PlanEditorScreen(
                 exerciseType = item.exercise.type,
                 isCustom = item.exercise.isCustom,
                 sets = ArrayList(item.sets.map { set ->
-                    DraftSet(set.reps.toString(), set.weightKg?.let { weightUnit.toLb(it).toString() }.orEmpty())
+                    DraftSet(set.reps.toString(), set.weightKg?.let { formatWeight(weightUnit.toLb(it)) }.orEmpty())
                 }),
             )
         }))
