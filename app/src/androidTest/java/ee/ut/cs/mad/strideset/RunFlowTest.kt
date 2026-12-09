@@ -2,6 +2,7 @@ package ee.ut.cs.mad.strideset
 
 import android.Manifest
 import android.content.Intent
+import android.location.LocationManager
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
@@ -48,6 +49,7 @@ class RunFlowTest {
         shell("input keyevent KEYCODE_WAKEUP")
         shell("wm dismiss-keyguard")
         shell("cmd location set-location-enabled true")
+        awaitGpsEnabled()
         listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.POST_NOTIFICATIONS).forEach { shell("pm grant ${context.packageName} $it") }
         original = app.container
@@ -185,12 +187,21 @@ class RunFlowTest {
         compose.onNodeWithText("Open settings").assertIsDisplayed()
         assertNull(runBlocking { repository.observeActiveRun().first() })
         shell("cmd location set-location-enabled true")
+        // Some phones report GPS as on only a moment later.
+        // Tapping before that makes the app refuse the start, so wait for it like a user would.
+        awaitGpsEnabled()
         compose.onNodeWithText("Start run").performClick()
         awaitTracking()
         compose.onNodeWithText("Pause").assertIsDisplayed()
     }
 
     private fun openRun() { compose.onNodeWithText("Start run").performClick() }
+
+    /** Waits until the GPS provider reports enabled after location was switched on by a shell command. */
+    private fun awaitGpsEnabled() {
+        val locationManager = context.getSystemService(LocationManager::class.java)
+        compose.waitUntil(10_000) { locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) }
+    }
     private fun awaitTracking() {
         compose.waitUntil(10_000) { source.active && tracker.state.value.run?.isPaused == false }
         compose.waitForIdle()

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Staging (debug) build only: the launcher shows this name so testers can tell the two apps apart. -->
+    <string name="launcher_name">StrideSet Staging</string>
+</resources>

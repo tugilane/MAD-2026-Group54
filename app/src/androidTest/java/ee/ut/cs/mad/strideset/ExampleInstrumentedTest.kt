@@ -19,6 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("ee.ut.cs.mad.strideset", appContext.packageName)
+        // Instrumented tests run against the staging (debug) build, which has its own app ID.
+        assertEquals("ee.ut.cs.mad.strideset.staging", appContext.packageName)
     }
 }
