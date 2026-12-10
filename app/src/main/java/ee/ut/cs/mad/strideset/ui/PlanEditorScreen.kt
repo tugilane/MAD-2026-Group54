@@ -1,12 +1,10 @@
 package ee.ut.cs.mad.strideset.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -17,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,7 +28,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,7 +46,6 @@ import ee.ut.cs.mad.strideset.data.model.ExerciseType
 import ee.ut.cs.mad.strideset.data.model.PlanSet
 import ee.ut.cs.mad.strideset.data.model.PlanExercise
 import ee.ut.cs.mad.strideset.data.model.WeightUnit
-import ee.ut.cs.mad.strideset.data.model.toLb
 import ee.ut.cs.mad.strideset.data.model.toKg
 import ee.ut.cs.mad.strideset.data.model.WorkoutPlan
 import ee.ut.cs.mad.strideset.ui.components.ExercisePickerPopup
@@ -88,7 +83,7 @@ internal fun PlanEditorScreen(
                 exerciseType = item.exercise.type,
                 isCustom = item.exercise.isCustom,
                 sets = ArrayList(item.sets.map { set ->
-                    DraftSet(set.reps.toString(), set.weightKg?.let { formatWeight(weightUnit.toLb(it)) }.orEmpty())
+                    DraftSet(set.reps.toString(), set.weightKg?.let { formatDisplayWeight(it, weightUnit) }.orEmpty())
                 }),
             )
         }))

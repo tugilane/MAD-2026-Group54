@@ -46,9 +46,11 @@ import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.Exercise
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
+import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutExercise
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
+import ee.ut.cs.mad.strideset.data.model.toKg
 import ee.ut.cs.mad.strideset.ui.components.PrimaryButton
 import ee.ut.cs.mad.strideset.ui.components.ScreenLayout
 import ee.ut.cs.mad.strideset.ui.components.SecondaryButton
@@ -63,10 +65,12 @@ import java.time.Instant
  * Displays an active workout.
  * Receives workout data and sends user actions through callbacks.
  * This composable does not create or store workouts itself.
+ * [weightUnit] comes from Settings: weights are shown and typed in it, but stored in kg.
  */
 @Composable
 internal fun WorkoutScreen(
     workout: Workout,
+    weightUnit: WeightUnit,
     exercises: List<Exercise> = emptyList(),
     onAddExercise: (Exercise) -> Unit,
     onAddSet: (Long) -> Unit,
@@ -135,6 +139,7 @@ internal fun WorkoutScreen(
                     workout.exercises.forEach { exercise ->
                         WorkoutExerciseCard(
                             exercise = exercise,
+                            weightUnit = weightUnit,
                             lastPerformance = lastPerformance[exercise.exercise.id],
                             onSetChanged = onSetChanged,
                             onAddSet = { onAddSet(exercise.id) },
@@ -275,6 +280,7 @@ private fun WorkoutModal(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun WorkoutExerciseCard(
     exercise: WorkoutExercise,
+    weightUnit: WeightUnit,
     lastPerformance: ExercisePerformance?,
     onSetChanged: (WorkoutSet) -> Unit,
     onAddSet: () -> Unit,
@@ -308,6 +314,7 @@ private fun WorkoutExerciseCard(
                 WorkoutSetRow(
                     setNumber = index + 1,
                     set = set,
+                    weightUnit = weightUnit,
                     previousSet = lastPerformance?.sets?.getOrNull(index),
                     bodyweight = exercise.exercise.type == ExerciseType.BODYWEIGHT,
                     onSetChanged = onSetChanged,
@@ -322,12 +329,17 @@ private fun WorkoutExerciseCard(
 private fun WorkoutSetRow(
     setNumber: Int,
     set: WorkoutSet,
+    weightUnit: WeightUnit,
     previousSet: WorkoutSet?,
     bodyweight: Boolean,
     onSetChanged: (WorkoutSet) -> Unit,
 ) {
     var repsText by remember(set.id, set.reps) { mutableStateOf(set.reps.toString()) }
-    var weightText by remember(set.id, set.weightKg) { mutableStateOf(formatWeight(set.weightKg)) }
+    // The field shows the weight in the user's unit; the database always keeps kg.
+    var weightText by remember(set.id, set.weightKg, weightUnit) {
+        mutableStateOf(formatDisplayWeight(set.weightKg, weightUnit))
+    }
+    val weightUnitLabel = stringResource(weightUnitSymbol(weightUnit))
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -356,7 +368,8 @@ private fun WorkoutSetRow(
                         stringResource(
                             R.string.last_performance_weighted,
                             it.reps,
-                            formatWeight(it.weightKg),
+                            formatDisplayWeight(it.weightKg, weightUnit),
+                            weightUnitLabel,
                         )
                     }
                     Text(
@@ -392,16 +405,20 @@ private fun WorkoutSetRow(
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.width(72.dp),
                     onValueChange = { value ->
-                        if (value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) {
+                        // Ignore keystrokes that would make an invalid weight, e.g. a 3rd decimal.
+                        if (isValidWeightInput(value)) {
                             weightText = value
-                            value.toDoubleOrNull()?.takeIf { it.isFinite() }?.let {
-                                onSetChanged(set.copy(weightKg = it))
+                            val typedWeight = value.toDoubleOrNull()
+                            // isFinite() guards against a huge number of digits becoming Infinity.
+                            if (typedWeight != null && typedWeight.isFinite()) {
+                                // The user types in their own unit, but sets are stored in kg.
+                                onSetChanged(set.copy(weightKg = weightUnit.toKg(typedWeight)))
                             }
                         }
                     },
                 )
                 Text(
-                    text = stringResource(R.string.weight_kilograms_abbreviation),
+                    text = weightUnitLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -461,6 +478,7 @@ private fun WorkoutScreenEmptyPreview() {
     StrideSetTheme {
         WorkoutScreen(
             workout = Workout(name = "Workout", startedAt = Instant.now()),
+            weightUnit = WeightUnit.KILOGRAMS,
             onAddExercise = {},
             onAddSet = {},
             onSetChanged = {},
@@ -477,6 +495,7 @@ private fun WorkoutScreenPopulatedPreview() {
     StrideSetTheme {
         WorkoutScreen(
             workout = previewWorkout(),
+            weightUnit = WeightUnit.KILOGRAMS,
             onAddExercise = {},
             onAddSet = {},
             onSetChanged = {},

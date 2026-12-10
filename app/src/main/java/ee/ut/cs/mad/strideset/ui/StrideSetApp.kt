@@ -152,6 +152,7 @@ fun StrideSetApp(
                 } else {
                     WorkoutScreen(
                         workout = workout,
+                        weightUnit = settings.weightUnit,
                         exercises = availableExercises.collectAsState(initial = emptyList()).value,
                         onAddExercise = { exercise ->
                             coroutineScope.launch { onAddWorkoutExercise(workout.id, exercise) }
@@ -183,6 +184,7 @@ fun StrideSetApp(
                 completedWorkout?.let { workout ->
                     WorkoutCompleteScreen(
                         workout = workout,
+                        weightUnit = settings.weightUnit,
                         onViewCalendar = { destination = AppDestination.Calendar },
                         onDone = {
                             completedWorkout = null
