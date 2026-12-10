@@ -15,7 +15,6 @@ import ee.ut.cs.mad.strideset.data.model.PlanExercise
 import ee.ut.cs.mad.strideset.data.model.PlanSet
 import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.WorkoutPlan
-import ee.ut.cs.mad.strideset.data.model.toLb
 import ee.ut.cs.mad.strideset.ui.PlanEditorScreen
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import org.junit.Assert.assertEquals
@@ -129,7 +128,8 @@ class PlanSaveTest {
         compose.onNodeWithText("Original").performTextReplacement("Updated")
         compose.onNodeWithText("Click for details").performClick()
         compose.onNodeWithText("8").performTextReplacement("12")
-        compose.onNodeWithText(WeightUnit.POUNDS.toLb(20.0).toString()).performTextReplacement("100")
+        // 20 kg is shown as 44.09 lb (at most two decimals, bug #47).
+        compose.onNodeWithText("44.09").performTextReplacement("100")
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithText("Save").performClick()
         compose.waitForIdle()
