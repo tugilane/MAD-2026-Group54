@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.data.model.Exercise
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
+import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutExercise
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
@@ -36,9 +37,14 @@ import ee.ut.cs.mad.strideset.ui.theme.Dimens
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import java.time.Instant
 
+/**
+ * Summary shown after a workout is finished: time, counts and every completed set.
+ * [weightUnit] comes from Settings; weights are stored in kg and converted only for display.
+ */
 @Composable
 internal fun WorkoutCompleteScreen(
     workout: Workout,
+    weightUnit: WeightUnit,
     onViewCalendar: () -> Unit,
     onDone: () -> Unit,
 ) {
@@ -90,7 +96,7 @@ internal fun WorkoutCompleteScreen(
                 }
 
                 completedExercises.forEach { (exercise, sets) ->
-                    CompletedExerciseCard(exercise = exercise, sets = sets)
+                    CompletedExerciseCard(exercise = exercise, sets = sets, weightUnit = weightUnit)
                 }
             }
 
@@ -170,6 +176,7 @@ private fun SummaryDivider() {
 private fun CompletedExerciseCard(
     exercise: WorkoutExercise,
     sets: List<Pair<Int, WorkoutSet>>,
+    weightUnit: WeightUnit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -197,18 +204,28 @@ private fun CompletedExerciseCard(
                 )
             }
             sets.forEach { (index, set) ->
-                CompletedSetRow(setNumber = index + 1, set = set, bodyweight = exercise.exercise.type == ExerciseType.BODYWEIGHT)
+                CompletedSetRow(
+                    setNumber = index + 1,
+                    set = set,
+                    bodyweight = exercise.exercise.type == ExerciseType.BODYWEIGHT,
+                    weightUnit = weightUnit,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CompletedSetRow(setNumber: Int, set: WorkoutSet, bodyweight: Boolean) {
+private fun CompletedSetRow(setNumber: Int, set: WorkoutSet, bodyweight: Boolean, weightUnit: WeightUnit) {
     val result = if (bodyweight) {
         stringResource(R.string.completed_set_bodyweight, set.reps)
     } else {
-        stringResource(R.string.completed_set_weighted, set.reps, formatWeight(set.weightKg))
+        stringResource(
+            R.string.completed_set_weighted,
+            set.reps,
+            formatDisplayWeight(set.weightKg, weightUnit),
+            stringResource(weightUnitSymbol(weightUnit)),
+        )
     }
 
     Surface(
@@ -239,6 +256,7 @@ private fun WorkoutCompleteScreenPreview() {
     StrideSetTheme {
         WorkoutCompleteScreen(
             workout = previewCompletedWorkout(),
+            weightUnit = WeightUnit.KILOGRAMS,
             onViewCalendar = {},
             onDone = {},
         )
