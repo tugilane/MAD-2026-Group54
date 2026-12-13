@@ -11,7 +11,7 @@ _Last updated: 2026-12-13 · `main` at `767436d`_
 - **Plans:** create and edit plans with per-set reps/weight; custom exercises in the exercise picker.
 - **Gym workout:** start from a plan or empty, log/edit sets, add exercises, finish → summary, discard; saved as you go (survives app kill).
 - **Run:** GPS tracking with time/distance/pace, pause/resume/finish/discard, foreground service, recovery after the app is killed.
-- **Home:** Start workout / Start run; "Resume workout" / "Resume run" while one is in progress (#53, not merged yet).
+- **Home:** Start workout / Start run; "Resume workout" / "Resume run" while one is in progress (#53, pushed, not merged yet).
 - **Calendar:** month grid with workout/run markers; day list; details popup for each activity (PR #52).
 - **Settings:** kg/lb and km/mi; all stored data converts on display.
 - **Missing:** progressive-overload suggestion (AC4); deleting a plan (AC2: repository has `deletePlan`, no screen uses it).
@@ -38,7 +38,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 
 | F | Feedback point | Status | Where |
 |---|---|---|---|
-| F1 | No Resume on Home for a backgrounded workout; picking another plan silently reopens the old workout | 🟡 built, not merged | Bug log F1a (#53), F1b |
+| F1 | No Resume on Home for a backgrounded workout; picking another plan silently reopens the old workout | 🟡 pushed, awaiting review/merge | Bug log F1a (#53), F1b |
 | F2 | Finished Calendar sessions can't be opened | ✅ fixed | #51, PR #52 |
 | F3 | Workout screen shows/saves kg when lb selected | ✅ fixed | #49, PR #50 |
 | F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | ⬜ open | Bug log F4a, F4b |
@@ -71,7 +71,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | #49b | "kg" label in workout/summary when lb selected | minor | Patrick | ✅ PR #50 |
 | #49c | Plan set popup accepted >2 decimals | minor | Patrick | ✅ PR #50 |
 | #51 | Calendar: no details popup for a day's workouts/runs; T5 fails (F2) | major | Patrick | ✅ PR #52 |
-| F1a / #53 | Home has no "Resume" for an active workout/run | major | Patrick | 🟡 built on `bugfix/53`, needs PR |
+| F1a / #53 | Home has no "Resume" for an active workout/run | major | Patrick | 🟡 pushed on `bugfix/53` (`8e4eaa2`), awaiting review/merge |
 | F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |
 | – | Run start fails silently if GPS not ready (`RunRoute` swallows error) | major | – | ⬜ |
 | – | Progressive-overload suggestion not wired (T3, T10 fail) | major | – | ⬜ |
@@ -91,7 +91,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-10 · Plan popups: 2-decimal limit on typed weights (#49c, PR #50)
 - 2026-12-11 · Workout + Workout Complete convert kg/lb and show the right unit (#49, PR #50)
 - 2026-12-12 · Calendar rows open a details popup: workout sets in kg/lb, run distance/time/pace (#51, PR #52)
-- 2026-12-13 · Home shows "Resume workout"/"Resume run" for an active session; workout "Keep in background" → Home (#53)
+- 2026-12-13 · Home shows "Resume workout"/"Resume run" for an active session; workout "Keep in background" → Home; tracker moved to `docs/` (#53, `8e4eaa2`)
 
 ## Notes for the report
 
