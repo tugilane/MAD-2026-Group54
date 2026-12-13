@@ -162,8 +162,9 @@ internal fun RunScreen(
     }
 }
 
+/** One run number with its small label above it, e.g. "ACTIVE TIME" / "00:25:00". Also used by the Calendar's run details. */
 @Composable
-private fun RunMetric(label: String, value: String, modifier: Modifier) {
+internal fun RunMetric(label: String, value: String, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
         Text(label, style = MaterialTheme.typography.labelSmall)
         Text(value, style = MaterialTheme.typography.titleMedium)

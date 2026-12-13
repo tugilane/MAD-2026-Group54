@@ -33,6 +33,7 @@ import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
 import ee.ut.cs.mad.strideset.data.model.WorkoutPlan
 import ee.ut.cs.mad.strideset.data.model.Run
+import ee.ut.cs.mad.strideset.ui.calendar.CalendarActivityDetails
 import ee.ut.cs.mad.strideset.ui.calendar.CalendarScreen
 import ee.ut.cs.mad.strideset.ui.calendar.calendarActivitiesFrom
 import ee.ut.cs.mad.strideset.ui.calendar.calendarGridDays
@@ -229,10 +230,29 @@ fun StrideSetApp(
                     distanceUnit = settings.distanceUnit,
                     resources = LocalContext.current.resources
                 )
+                // The opened details popup: the workout's or run's id plus which of the two it is, because workouts
+                // and runs are stored in separate tables and can share an id. rememberSaveable keeps the popup
+                // open when the phone is rotated. null = no popup.
+                var openedActivityId by rememberSaveable { mutableStateOf<Long?>(null) }
+                var openedActivityIsRun by rememberSaveable { mutableStateOf(false) }
+
                 CalendarScreen(
                     shownMonth = calendarMonth,
                     onMonthChange = { newMonth -> calendarMonth = newMonth },
                     activities = activities,
+                    onActivityClick = { activity ->
+                        openedActivityId = activity.id
+                        openedActivityIsRun = activity.isRun
+                    },
+                )
+                CalendarActivityDetails(
+                    openedId = openedActivityId,
+                    openedIsRun = openedActivityIsRun,
+                    workouts = workouts,
+                    runs = runs,
+                    weightUnit = settings.weightUnit,
+                    distanceUnit = settings.distanceUnit,
+                    onClose = { openedActivityId = null },
                 )
             } else if (destination == AppDestination.Run) {
                 runContent(goBack)

@@ -158,6 +158,13 @@
         <item>S</item>
     </string-array>
     <string name="calendar_no_activities">No activities on this day</string>
+    <!-- Read by screen readers on a calendar row: "double-tap to open details". -->
+    <string name="calendar_open_details">Open details</string>
+    <!-- Popup title: activity type and day, e.g. "Workout · Sunday, October 18". -->
+    <string name="calendar_details_title">%1$s · %2$s</string>
+    <!-- Under the workout popup's title: workout name and start time, e.g. "Push day · 17:05". -->
+    <string name="calendar_workout_details_subtitle">%1$s · %2$s</string>
+    <string name="calendar_details_close">Close</string>
     <string name="calendar_workout_detail">%1$d min · %2$s</string>
     <string name="calendar_run_detail">%1$s %2$s · %3$s</string>
     <plurals name="workout_exercise_count">
