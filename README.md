@@ -9,6 +9,9 @@
 | 3. Build | Kristo Hark | Patrick Tiit Raal | Oliver Piir, Rander Erich Pikkani (co-Lead) | Marten Peljo | 19.11 |
 | 4. Test & Launch | Patrick Tiit Raal | Oliver Piir | Marten Peljo | Rander Erich Pikkani, Kristo Hark (co-Lead) | Date |
 
+## Latest Stage Progress Tracker 
+[Stage 4 Progress](docs/stage-4-progress.md).
+
 ## Environments
 
 StrideSet is offline, so there is no server to stage. The two environments are two builds of the app.

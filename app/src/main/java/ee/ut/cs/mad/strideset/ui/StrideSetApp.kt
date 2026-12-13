@@ -83,6 +83,8 @@ fun StrideSetApp(
     },
     finishedWorkouts: (LocalDate, LocalDate) -> Flow<List<Workout>> = { _, _ -> emptyFlow() },
     finishedRuns: (LocalDate, LocalDate) -> Flow<List<Run>> = { _, _ -> emptyFlow() },
+    /** The unfinished run, or null. Home shows "Resume run" while there is one. */
+    activeRunFlow: Flow<Run?> = emptyFlow(),
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.Home) }
 
@@ -90,6 +92,7 @@ fun StrideSetApp(
     var completedWorkout by remember { mutableStateOf<Workout?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val activeWorkout by activeWorkoutFlow.collectAsState(initial = null)
+    val activeRun by activeRunFlow.collectAsState(initial = null)
 
     LaunchedEffect(openRunRequest) {
         if (openRunRequest > 0) destination = AppDestination.Run
@@ -118,8 +121,18 @@ fun StrideSetApp(
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (destination == AppDestination.Home) {
                 HomeScreen(
-                    onStartWorkout = { destination = AppDestination.ChooseWorkout },
-                    onStartRun = { destination = AppDestination.Run }
+                    hasActiveWorkout = activeWorkout != null,
+                    hasActiveRun = activeRun != null,
+                    onWorkoutClick = {
+                        // An unfinished workout is resumed directly. Going through Choose workout would let the
+                        // user pick a plan that is then silently ignored, because only one workout can be active.
+                        if (activeWorkout != null) {
+                            destination = AppDestination.Workout
+                        } else {
+                            destination = AppDestination.ChooseWorkout
+                        }
+                    },
+                    onRunClick = { destination = AppDestination.Run }
                 )
             } else if (destination == AppDestination.Settings) {
                 SettingsScreen(
@@ -178,7 +191,8 @@ fun StrideSetApp(
                                 }
                             }
                         },
-                        onMinimize = { destination = AppDestination.Calendar },
+                        // Home then shows "Resume workout", so the user sees the workout is still running.
+                        onMinimize = { destination = AppDestination.Home },
                     )
                 }
             } else if (destination == AppDestination.WorkoutComplete) {
