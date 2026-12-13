@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
         val exercises = container.exerciseRepository.observeExercises()
         val workoutRepository = container.workoutRepository
         val activeWorkout = workoutRepository.observeActiveWorkout()
+        val activeRun = container.runRepository.observeActiveRun()
 
         val settingsFlow = settingsRepository.settings.catch { error ->
             if (error is IOException) {
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
                     },
                     finishedWorkouts = { start, end -> workoutRepository.observeFinishedWorkouts(start, end) },
                     finishedRuns = { start, end -> container.runRepository.observeFinishedRuns(start, end) },
+                    activeRunFlow = activeRun,
                     openRunRequest = openRunRequest,
                     runContent = { back ->
                         RunRoute(

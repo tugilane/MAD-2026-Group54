@@ -1,0 +1,103 @@
+# Stage 4 progress (Test & Launch)
+
+Shared team tracker and source for the Stage 4 report. Update it after each merged PR or test session, one line per entry.
+Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not applicable (say why).
+Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
+
+_Last updated: 2026-12-13 · `main` at `767436d`_
+
+## Implemented so far
+
+- **Plans:** create and edit plans with per-set reps/weight; custom exercises in the exercise picker.
+- **Gym workout:** start from a plan or empty, log/edit sets, add exercises, finish → summary, discard; saved as you go (survives app kill).
+- **Run:** GPS tracking with time/distance/pace, pause/resume/finish/discard, foreground service, recovery after the app is killed.
+- **Home:** Start workout / Start run; "Resume workout" / "Resume run" while one is in progress (#53, not merged yet).
+- **Calendar:** month grid with workout/run markers; day list; details popup for each activity (PR #52).
+- **Settings:** kg/lb and km/mi; all stored data converts on display.
+- **Missing:** progressive-overload suggestion (AC4); deleting a plan (AC2: repository has `deletePlan`, no screen uses it).
+
+## Test scenarios (T1–T11)
+
+Full steps in `report2.md` §3. Manual tests on the staging build. "Last result" = latest manual run (⬜ = not run yet).
+
+| T | Scenario | Pass when | AC | Last result |
+|---|---|---|---|---|
+| T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ⬜ |
+| T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | ⬜ |
+| T3 | Start "Push day" again, change suggested weight | Previous result + suggestion shown; changed value saved | AC4 | ❌ not wired |
+| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | ⬜ |
+| T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ⬜ retest after PR #52 |
+| T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ⬜ |
+| T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ⬜ |
+| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ⬜ |
+| T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ⬜ |
+| T10 | Open an exercise never logged | "No previous data" instead of suggestion | AC4, E5 | ❌ not wired |
+| T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ⬜ |
+
+## Stage 3 feedback → status
+
+| F | Feedback point | Status | Where |
+|---|---|---|---|
+| F1 | No Resume on Home for a backgrounded workout; picking another plan silently reopens the old workout | 🟡 built, not merged | Bug log F1a (#53), F1b |
+| F2 | Finished Calendar sessions can't be opened | ✅ fixed | #51, PR #52 |
+| F3 | Workout screen shows/saves kg when lb selected | ✅ fixed | #49, PR #50 |
+| F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | ⬜ open | Bug log F4a, F4b |
+| F5 | CI runs no tests/lint and isn't a required check; only the run flow has a ViewModel | ⬜ open | Activity 12, bug log F5c |
+| F6 | No staging APK or release | ⬜ open | Activity 8 |
+
+## Key activities
+
+| # | Activity | Status | Evidence / next step |
+|---|---|---|---|
+| 1 | Test all features and user flows | 🟡 | Unit bugs found by hand (#47, #49). Next: full T1–T11 pass on `rc1` |
+| 2 | Multiple devices, screen sizes, OS versions | ⬜ | Only Samsung SM-A546B (Android 17) + API 37 emulator. Next: small screen + API 26/29 emulator |
+| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Network ➖ offline app. Next: T11 timings, airplane-mode pass |
+| 4 | Security, permissions, auth, sensitive data | ⬜ | Auth ➖ (no accounts). Next: T8; decide Android Auto Backup (`allowBackup="true"`) |
+| 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
+| 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (#53). Next: open bugs below |
+| 7 | Analytics/crash reporting or privacy-conscious alternative | ⬜ | Plan: document "no SDK by design" (offline, no `INTERNET` permission) |
+| 8 | Release-candidate APK/AAB | 🟡 | Staging/release builds merged (PR #46): debug-key signed, R8 on. **No tag/GitHub Release/APK shared yet (F6).** Next: tag `v1.0.0-rc1`, GitHub Release with release + staging APK |
+| 9 | Draft store listing (description, icon, screenshots, contact) | ⬜ | |
+| 10 | Privacy policy + terms matching data practices | ⬜ | Depends on #4 backup decision |
+| 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
+| 12 | CI quality gate (F5) | ⬜ | `ci.yml` runs only `assembleDebug`. Next: add `testDebugUnitTest lintDebug`, make the check required on `main` (repo admin) |
+
+## Bug log
+
+| ID | Bug | Sev | Owner | Status |
+|---|---|---|---|---|
+| #47 | Weights shown with too many decimals | minor | Patrick | ✅ PR #48 |
+| #49 | Workout + summary show/save kg when lb selected (wrong data saved) | major | Patrick | ✅ PR #50 |
+| #49b | "kg" label in workout/summary when lb selected | minor | Patrick | ✅ PR #50 |
+| #49c | Plan set popup accepted >2 decimals | minor | Patrick | ✅ PR #50 |
+| #51 | Calendar: no details popup for a day's workouts/runs; T5 fails (F2) | major | Patrick | ✅ PR #52 |
+| F1a / #53 | Home has no "Resume" for an active workout/run | major | Patrick | 🟡 built on `bugfix/53`, needs PR |
+| F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |
+| – | Run start fails silently if GPS not ready (`RunRoute` swallows error) | major | – | ⬜ |
+| – | Progressive-overload suggestion not wired (T3, T10 fail) | major | – | ⬜ |
+| F4a | Calendar: DB read error shows nothing, no message or Retry (E9) | minor | – | ⬜ |
+| F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
+| F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
+| – | Calendar: same-day rows not sorted by time | cosmetic | – | ⬜ |
+| – | Resume workout → Discard lands on Choose workout, not Home | cosmetic | – | ⬜ |
+| – | `DataStoreSettingsRepositoryTest` fails on Windows (".tmp rename") | minor | – | ⬜ |
+| – | Flaky device tests: `RunFlowTest.backOffersAnExplicitBackgroundExit`, `RunTrackingServiceTest.stoppingTheServiceClosesItsLocationSubscription` | minor | – | ⬜ |
+| – | Unused `kotlinx-serialization` dependency | cosmetic | – | ⬜ |
+
+## Done log
+
+- 2026-12-09 · Staging + release builds, guide `docs/staging-and-release.md`, `RunFlowTest` GPS wait (PR #46)
+- 2026-12-09 · Weight display limited to 2 decimals (#47, PR #48)
+- 2026-12-10 · Plan popups: 2-decimal limit on typed weights (#49c, PR #50)
+- 2026-12-11 · Workout + Workout Complete convert kg/lb and show the right unit (#49, PR #50)
+- 2026-12-12 · Calendar rows open a details popup: workout sets in kg/lb, run distance/time/pace (#51, PR #52)
+- 2026-12-13 · Home shows "Resume workout"/"Resume run" for an active session; workout "Keep in background" → Home (#53)
+
+## Notes for the report
+
+- Decision: app not published → release signed with debug key; store listing is a draft.
+- Decision: R8 on for release; device tests only cover staging, so R8 is verified by manual RC testing.
+- Finding: unit bugs came from screens using `weightKg` directly instead of `WeightUnit.toLb/toKg`.
+- Finding: Battery Saver delays GPS on Samsung → flaky run test, fixed by waiting for GPS.
+- Feedback F1–F6: list what was fixed; correct Stage 3 claims that didn't match the code (run Retry in §8 unless
+  F4b is fixed; "changing the unit converts all data" is true since PR #50).

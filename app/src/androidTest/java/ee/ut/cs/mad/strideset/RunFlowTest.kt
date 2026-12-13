@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,6 +66,9 @@ class RunFlowTest {
             override val runTracker = tracker
             override fun createRunLocationSource(): LocationSource = source
         }
+        // The activity was created before this method ran, so Home still watches the real run repository.
+        // Recreating it makes Home read the test container above, like the Run screen does.
+        compose.activityRule.scenario.recreate()
     }
 
     @After fun tearDown() {
@@ -119,7 +123,10 @@ class RunFlowTest {
         val id = runBlocking {
             repository.startRun().also { repository.updateProgress(it, 1000.0, Duration.ofSeconds(300)) }
         }
-        openRun()
+        // The interrupted run is offered on Home as "Resume run" and opens paused.
+        // Room reports the new row on its own thread, so wait for Home to redraw before tapping.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Resume run").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Resume run").performClick()
         compose.onNodeWithText("Run paused").assertIsDisplayed()
         compose.onNodeWithText("1.00").assertIsDisplayed()
         assertEquals(0, source.starts)
@@ -160,7 +167,7 @@ class RunFlowTest {
         compose.onNodeWithText("Keep tracking in background").performClick()
         compose.onNodeWithText("Start workout").assertIsDisplayed()
         assertTrue(source.active)
-        openRun()
+        compose.onNodeWithText("Resume run").performClick()
         compose.onNodeWithText("Pause").assertIsDisplayed()
         assertEquals(1, source.starts)
     }

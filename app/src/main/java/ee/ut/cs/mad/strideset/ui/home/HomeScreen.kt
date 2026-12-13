@@ -50,13 +50,23 @@ enum class HomeTab(@param:StringRes val label: Int, @param:DrawableRes val icon:
     Settings(R.string.nav_settings, R.drawable.ic_settings)
 }
 
+/**
+ * The Start tab: today's date, the app name and one button each for the gym workout and the run.
+ * While a workout or run is in progress (still unfinished in the database), its button says "Resume"
+ * instead of "Start", so the user can get back to it (Stage 2 state "Activity in progress", bug F1a).
+ */
 @Composable
 fun HomeScreen(
-    onStartWorkout: () -> Unit,
-    onStartRun: () -> Unit,
+    hasActiveWorkout: Boolean,
+    hasActiveRun: Boolean,
+    onWorkoutClick: () -> Unit,
+    onRunClick: () -> Unit,
     modifier: Modifier = Modifier,
     date: LocalDate = LocalDate.now()
 ) {
+    val workoutLabel = if (hasActiveWorkout) R.string.resume_workout else R.string.start_workout
+    val runLabel = if (hasActiveRun) R.string.resume_run else R.string.start_run
+
     BoxWithConstraints(modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -76,9 +86,9 @@ fun HomeScreen(
             )
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.height(Dimens.spacingXLarge))
-            PrimaryButton(R.string.start_workout, onStartWorkout)
+            PrimaryButton(workoutLabel, onWorkoutClick)
             Spacer(Modifier.height(48.dp))
-            PrimaryButton(R.string.start_run, onStartRun)
+            PrimaryButton(runLabel, onRunClick)
             Spacer(Modifier.height(Dimens.spacingXLarge))
             Spacer(Modifier.weight(1f))
         }
@@ -137,6 +147,7 @@ fun HomeBottomBar(
     }
 }
 
+/** Home with nothing in progress, on a small and a medium phone. */
 @Preview(name = "Home small", showBackground = true, widthDp = 360, heightDp = 800)
 @Preview(name = "Home medium", showBackground = true, widthDp = 402, heightDp = 874)
 @Composable
@@ -144,8 +155,28 @@ private fun HomeScreenPreview() {
     StrideSetTheme {
         StrideSetScaffold(selectedTab = HomeTab.Start, onTabSelected = {}) { padding ->
             HomeScreen(
-                onStartWorkout = {},
-                onStartRun = {},
+                hasActiveWorkout = false,
+                hasActiveRun = false,
+                onWorkoutClick = {},
+                onRunClick = {},
+                modifier = Modifier.padding(padding),
+                date = LocalDate.of(2026, 11, 5)
+            )
+        }
+    }
+}
+
+/** Home while both a workout and a run are in progress: both buttons say "Resume". */
+@Preview(name = "Home resume", showBackground = true, widthDp = 402, heightDp = 874)
+@Composable
+private fun HomeScreenResumePreview() {
+    StrideSetTheme {
+        StrideSetScaffold(selectedTab = HomeTab.Start, onTabSelected = {}) { padding ->
+            HomeScreen(
+                hasActiveWorkout = true,
+                hasActiveRun = true,
+                onWorkoutClick = {},
+                onRunClick = {},
                 modifier = Modifier.padding(padding),
                 date = LocalDate.of(2026, 11, 5)
             )
