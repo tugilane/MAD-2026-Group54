@@ -81,7 +81,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
 | F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
 | – | Calendar: same-day rows not sorted by time | cosmetic | – | ⬜ |
-| – | Resume workout → Discard lands on Choose workout, not Home | cosmetic | – | ⬜ |
+| #61 | Resume workout → Discard lands on Choose workout, not Home | cosmetic | Kristo | 🟡 implementation on `fix/61-resume-discard-home` |
 | – | `DataStoreSettingsRepositoryTest` fails on Windows (".tmp rename") | minor | – | ⬜ |
 | – | Flaky device tests: `RunFlowTest.backOffersAnExplicitBackgroundExit`, `RunTrackingServiceTest.stoppingTheServiceClosesItsLocationSubscription` | minor | – | ⬜ |
 | – | Unused `kotlinx-serialization` dependency | cosmetic | – | ⬜ |

@@ -204,7 +204,7 @@ fun StrideSetApp(
                         onDiscardWorkout = {
                             coroutineScope.launch {
                                 if (onDiscardWorkout(workout.id)) {
-                                    destination = AppDestination.ChooseWorkout
+                                    destination = AppDestination.Home
                                     selectedPlanId = null
                                 }
                             }

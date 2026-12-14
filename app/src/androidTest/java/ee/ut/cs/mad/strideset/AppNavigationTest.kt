@@ -88,6 +88,24 @@ class AppNavigationTest {
     }
 
     @Test
+    fun discardingResumedWorkoutReturnsHome() {
+        startEmptyWorkout()
+        awaitText("Resume workout")
+        compose.onNodeWithText("Resume workout").performClick()
+        heading("Workout").assertIsDisplayed()
+
+        pressAndroidBack()
+        compose.onNodeWithText("Leave this workout?").assertIsDisplayed()
+        compose.onAllNodesWithText("Discard", useUnmergedTree = true).get(1).performClick()
+        compose.onNodeWithText("Discard workout?").assertIsDisplayed()
+        compose.onAllNodesWithText("Discard", useUnmergedTree = true).get(1).performClick()
+
+        awaitText("Start workout")
+        compose.onNodeWithText("Resume workout").assertDoesNotExist()
+        tab("Start").assertIsSelected()
+    }
+
+    @Test
     fun keepInBackgroundReturnsHomeWithResume() {
         startEmptyWorkout()
         awaitText("Resume workout")
