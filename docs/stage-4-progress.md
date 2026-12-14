@@ -35,6 +35,16 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ⬜ |
 | T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ⬜ |
 
+## Airplane Mode QA
+
+**Result: 🟡 Partial; follow-up required.** Emulator: `Pixel_8_API_37.1`. Build: StrideSet Staging debug. Airplane Mode: enabled.
+
+- **PASS:** Plans and custom exercises remained available after reopening.
+- **PASS:** Workout set was saved and appeared in Calendar after reopening.
+- **Follow-up:** Finish screen showed an endless loading spinner for over 10 seconds on one attempt; screenshot captured. After force-stopping and reopening, workout data was present in Calendar. A later attempt did not reproduce the spinner; this is intermittent, not a confirmed fix.
+- **PASS:** Settings unit choices changed successfully and were restored.
+- **PASS:** Emulator GPS route tracked; the saved run appeared in Calendar.
+
 ## Stage 3 feedback → status
 
 | F | Feedback point | Status | Where |
@@ -52,7 +62,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 |---|---|---|---|
 | 1 | Test all features and user flows | 🟡 | Unit bugs found by hand (#47, #49). Next: full T1–T11 pass on `rc1` |
 | 2 | Multiple devices, screen sizes, OS versions | ⬜ | Only Samsung SM-A546B (Android 17) + API 37 emulator. Next: small screen + API 26/29 emulator |
-| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Network ➖ offline app. Next: T11 timings, airplane-mode pass |
+| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; Finish-screen spinner needs follow-up. T11 timings remain outstanding. |
 | 4 | Security, permissions, auth, sensitive data | ⬜ | Auth ➖ (no accounts). Next: T8; decide Android Auto Backup (`allowBackup="true"`) |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55). Next: open bugs below |
@@ -77,6 +87,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |
 | – | Run start fails silently if GPS not ready (`RunRoute` swallows error) | major | – | ⬜ |
 | #56 | Workouts don't show last performance ("Last:" UI + query existed, not connected) | major | Patrick | 🟡 built on `56-workouts-dont-display-last-performance`, needs PR |
+| – | Finish screen showed an endless spinner for over 10 seconds once during Airplane Mode QA; workout data remained in Calendar after reopening; not reproduced on a later attempt | – | – | ⬜ Follow-up required; intermittent, not confirmed fixed |
 | F4a | Calendar: DB read error shows nothing, no message or Retry (E9) | minor | – | ⬜ |
 | F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
 | F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
