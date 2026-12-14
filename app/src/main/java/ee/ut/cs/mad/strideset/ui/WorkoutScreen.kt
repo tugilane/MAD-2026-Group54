@@ -48,9 +48,11 @@ import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.data.model.Exercise
 import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
+import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutExercise
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
+import ee.ut.cs.mad.strideset.data.model.toKg
 import ee.ut.cs.mad.strideset.data.model.hasInvalidCompletedSets
 import ee.ut.cs.mad.strideset.data.model.hasValidCompletedSet
 import ee.ut.cs.mad.strideset.data.model.isValidForCompletion
@@ -70,10 +72,12 @@ import java.time.Instant
  * Displays an active workout.
  * Receives workout data and sends user actions through callbacks.
  * This composable does not create or store workouts itself.
+ * [weightUnit] comes from Settings: weights are shown and typed in it, but stored in kg.
  */
 @Composable
 internal fun WorkoutScreen(
     workout: Workout,
+    weightUnit: WeightUnit,
     exercises: List<Exercise> = emptyList(),
     onAddExercise: (Exercise) -> Unit,
     onAddSet: (Long) -> Unit,
@@ -194,6 +198,7 @@ internal fun WorkoutScreen(
                     displayedWorkout.exercises.forEach { exercise ->
                         WorkoutExerciseCard(
                             exercise = exercise,
+                            weightUnit = weightUnit,
                             lastPerformance = lastPerformance[exercise.exercise.id],
                             finishInProgress = finishInProgress,
                             onSetChanged = ::saveSet,
@@ -346,6 +351,7 @@ private fun Workout.withSetDrafts(drafts: Map<Long, WorkoutSet>): Workout = copy
 @Composable
 private fun WorkoutExerciseCard(
     exercise: WorkoutExercise,
+    weightUnit: WeightUnit,
     lastPerformance: ExercisePerformance?,
     finishInProgress: Boolean,
     onSetChanged: (WorkoutSet) -> Unit,
@@ -380,6 +386,7 @@ private fun WorkoutExerciseCard(
                 WorkoutSetRow(
                     setNumber = index + 1,
                     set = set,
+                    weightUnit = weightUnit,
                     previousSet = lastPerformance?.sets?.getOrNull(index),
                     bodyweight = exercise.exercise.type == ExerciseType.BODYWEIGHT,
                     exerciseType = exercise.exercise.type,
@@ -396,19 +403,28 @@ private fun WorkoutExerciseCard(
 private fun WorkoutSetRow(
     setNumber: Int,
     set: WorkoutSet,
+    weightUnit: WeightUnit,
     previousSet: WorkoutSet?,
     bodyweight: Boolean,
     exerciseType: ExerciseType,
     editable: Boolean,
     onSetChanged: (WorkoutSet) -> Unit,
 ) {
-    var repsText by remember(set.id) { mutableStateOf(set.reps.toString()) }
-    var weightText by remember(set.id) { mutableStateOf(formatWeight(set.weightKg)) }
+    var repsText by remember(set.id, set.reps) { mutableStateOf(set.reps.toString()) }
+    // The field shows the weight in the user's unit; the database always keeps kg.
+    var weightText by remember(set.id, set.weightKg, weightUnit) {
+        mutableStateOf(formatDisplayWeight(set.weightKg, weightUnit))
+    }
     var validationMessage by remember(set.id) { mutableStateOf<Int?>(null) }
+
     val reps = repsText.toIntOrNull() ?: 0
-    val weightKg = weightText.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
-    val draftSet = set.copy(reps = reps, weightKg = if (bodyweight) set.weightKg else weightKg)
+    val weightInSelectedUnit = weightText.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
+    val weightKg = if (bodyweight) set.weightKg else weightUnit.toKg(weightInSelectedUnit)
+    val draftSet = set.copy(reps = reps, weightKg = weightKg)
     val validCompleted = draftSet.isValidForCompletion(exerciseType)
+
+    val weightUnitLabel = stringResource(weightUnitSymbol(weightUnit))
+
 
     LaunchedEffect(set.id, set.isCompleted, validCompleted) {
         if (set.isCompleted && !validCompleted) {
@@ -466,7 +482,8 @@ private fun WorkoutSetRow(
                             stringResource(
                                 R.string.last_performance_weighted,
                                 it.reps,
-                                formatWeight(it.weightKg),
+                                formatDisplayWeight(it.weightKg, weightUnit),
+                                weightUnitLabel
                             )
                         }
                         Text(
@@ -481,16 +498,16 @@ private fun WorkoutSetRow(
                     description = stringResource(R.string.set_reps_description, setNumber),
                     keyboardType = KeyboardType.Number,
                     modifier = Modifier.width(48.dp),
+                    enabled = editable,
                     onValueChange = { value ->
                         if (editable && value.all { it in '0'..'9' }) {
                             repsText = value
                             reportEditedSet(
                                 value.toIntOrNull() ?: 0,
-                                if (bodyweight) set.weightKg else weightText.toDoubleOrNull() ?: 0.0,
+                                weightKg
                             )
                         }
                     },
-                    enabled = editable,
                 )
                 Text("×", style = MaterialTheme.typography.bodyMedium)
                 if (bodyweight) {
@@ -505,26 +522,38 @@ private fun WorkoutSetRow(
                         description = stringResource(R.string.set_weight_description, setNumber),
                         keyboardType = KeyboardType.Decimal,
                         modifier = Modifier.width(72.dp),
+                        enabled = editable,
                         onValueChange = { value ->
-                            if (editable && value.all { it.isDigit() || it == '.' } && value.count { it == '.' } <= 1) {
+                            // Ignore invalid weight text, including more than two decimal places.
+                            if (editable && isValidWeightInput(value)) {
                                 weightText = value
-                                reportEditedSet(
-                                    repsText.toIntOrNull() ?: 0,
-                                    if (bodyweight) set.weightKg else value.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
-                                )
+                                val enteredWeight = value.toDoubleOrNull()
+                                    ?.takeIf { it.isFinite() }
+                                // isFinite() guards against a huge number of digits becoming Infinity.
+                                if (enteredWeight != null) {
+                                    // The user types in their own unit; sets are stored in kg.
+                                    reportEditedSet(
+                                        reps,
+                                        weightUnit.toKg(enteredWeight),
+                                    )
+                                }
                             }
                         },
-                        enabled = editable,
                     )
                     Text(
-                        text = stringResource(R.string.weight_kilograms_abbreviation),
+                        text = weightUnitLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+
                 val isChecked = draftSet.isCompleted && validCompleted
                 val completionDescription = stringResource(
-                    if (isChecked) R.string.mark_set_incomplete else R.string.mark_set_complete,
+                    if (isChecked) {
+                        R.string.mark_set_incomplete
+                    } else {
+                        R.string.mark_set_complete
+                    },
                     setNumber,
                 )
                 Checkbox(
@@ -533,17 +562,14 @@ private fun WorkoutSetRow(
                         if (!checked) {
                             validationMessage = null
                             onSetChanged(draftSet.copy(isCompleted = false))
+                        } else if (draftSet.isValidForCompletion(exerciseType)) {
+                            validationMessage = null
+                            onSetChanged(draftSet.copy(isCompleted = true))
                         } else {
-                            val candidate = draftSet
-                            if (candidate.isValidForCompletion(exerciseType)) {
-                                validationMessage = null
-                                onSetChanged(candidate.copy(isCompleted = true))
+                            validationMessage = if (reps <= 0) {
+                                R.string.workout_set_reps_required
                             } else {
-                                validationMessage = if (reps <= 0) {
-                                    R.string.workout_set_reps_required
-                                } else {
-                                    R.string.workout_set_weight_required
-                                }
+                                R.string.workout_set_weight_required
                             }
                         }
                     },
@@ -555,6 +581,7 @@ private fun WorkoutSetRow(
                     enabled = editable,
                 )
             }
+
             validationMessage?.let { message ->
                 Text(
                     text = stringResource(message),
@@ -606,6 +633,7 @@ private fun WorkoutScreenEmptyPreview() {
     StrideSetTheme {
         WorkoutScreen(
             workout = Workout(name = "Workout", startedAt = Instant.now()),
+            weightUnit = WeightUnit.KILOGRAMS,
             onAddExercise = {},
             onAddSet = {},
             onSetChanged = {},
@@ -622,6 +650,7 @@ private fun WorkoutScreenPopulatedPreview() {
     StrideSetTheme {
         WorkoutScreen(
             workout = previewWorkout(),
+            weightUnit = WeightUnit.KILOGRAMS,
             onAddExercise = {},
             onAddSet = {},
             onSetChanged = {},

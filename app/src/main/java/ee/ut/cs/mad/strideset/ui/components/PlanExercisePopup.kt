@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.data.model.WeightUnit
+import ee.ut.cs.mad.strideset.ui.isValidWeightInput
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
+import ee.ut.cs.mad.strideset.ui.weightUnitSymbol
 
 // Keep numbers as text while editing so fields can be temporarily empty.
 internal data class DraftSet(val reps: String, val weight: String) : java.io.Serializable
@@ -58,9 +60,7 @@ internal fun PlanExercisePopup(
     val repsLabel = stringResource(R.string.target_reps)
     val weightLabel = stringResource(R.string.target_weight)
     // The unit comes from Settings and is displayed beside the editable number.
-    val weightUnitLabel = stringResource(
-        if (weightUnit == WeightUnit.POUNDS) R.string.pound_symbol else R.string.kilogram_symbol
-    )
+    val weightUnitLabel = stringResource(weightUnitSymbol(weightUnit))
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -97,7 +97,12 @@ internal fun PlanExercisePopup(
                                 SetNumberField(
                                     label = weightLabel,
                                     value = set.weight,
-                                    onValueChange = { sets[index] = set.copy(weight = it) },
+                                    onValueChange = { typed ->
+                                        // Ignore keystrokes that would make an invalid weight, e.g. a 3rd decimal.
+                                        if (isValidWeightInput(typed)) {
+                                            sets[index] = set.copy(weight = typed)
+                                        }
+                                    },
                                     keyboardType = KeyboardType.Decimal,
                                     modifier = Modifier.weight(1f),
                                 )

@@ -3,6 +3,8 @@
     <string name="launcher_name">StrideSet</string>
     <string name="start_workout">Start workout</string>
     <string name="start_run">Start run</string>
+    <string name="resume_workout">Resume workout</string>
+    <string name="resume_run">Resume run</string>
     <string name="nav_start">Start</string>
     <string name="nav_calendar">Calendar</string>
     <string name="nav_settings">Settings</string>
@@ -103,16 +105,17 @@
     <string name="mark_set_complete">Mark set %1$d complete</string>
     <string name="mark_set_incomplete">Mark set %1$d incomplete</string>
     <string name="reps_unit">reps</string>
-    <string name="weight_kilograms_abbreviation">kg</string>
     <string name="last_performance_label">Last: %1$s</string>
-    <string name="last_performance_weighted">%1$d × %2$s kg</string>
+    <!-- %3$s is the weight unit: kilogram_symbol or pound_symbol. -->
+    <string name="last_performance_weighted">%1$d × %2$s %3$s</string>
     <string name="last_performance_bodyweight">%1$d reps</string>
     <string name="workout_complete_title">Workout complete</string>
     <string name="workout_time_label">Time</string>
     <string name="workout_exercises_label">Exercises</string>
     <string name="workout_sets_label">Sets</string>
     <string name="completed_exercises_title">Completed exercises</string>
-    <string name="completed_set_weighted">%1$d × %2$s kg</string>
+    <!-- %3$s is the weight unit: kilogram_symbol or pound_symbol. -->
+    <string name="completed_set_weighted">%1$d × %2$s %3$s</string>
     <string name="completed_set_bodyweight">%1$d reps</string>
     <string name="view_calendar">View calendar</string>
     <string name="done">Done</string>
@@ -160,6 +163,13 @@
         <item>S</item>
     </string-array>
     <string name="calendar_no_activities">No activities on this day</string>
+    <!-- Read by screen readers on a calendar row: "double-tap to open details". -->
+    <string name="calendar_open_details">Open details</string>
+    <!-- Popup title: activity type and day, e.g. "Workout · Sunday, October 18". -->
+    <string name="calendar_details_title">%1$s · %2$s</string>
+    <!-- Under the workout popup's title: workout name and start time, e.g. "Push day · 17:05". -->
+    <string name="calendar_workout_details_subtitle">%1$s · %2$s</string>
+    <string name="calendar_details_close">Close</string>
     <string name="calendar_workout_detail">%1$d min · %2$s</string>
     <string name="calendar_run_detail">%1$s %2$s · %3$s</string>
     <plurals name="workout_exercise_count">

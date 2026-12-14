@@ -30,6 +30,7 @@ import java.time.YearMonth
  * later load that month's workouts and runs from the database. The selected day is kept here.
  *
  * @param activities all activities the caller has for the shown month (may include other days).
+ * @param onActivityClick called with the row the user tapped; the caller opens its details.
  * @param today the day selected when the screen opens.
  */
 @Composable
@@ -37,6 +38,7 @@ fun CalendarScreen(
     shownMonth: YearMonth,
     onMonthChange: (YearMonth) -> Unit,
     activities: List<CalendarActivity>,
+    onActivityClick: (CalendarActivity) -> Unit,
     modifier: Modifier = Modifier,
     today: LocalDate = LocalDate.now()
 ) {
@@ -94,7 +96,11 @@ fun CalendarScreen(
             Spacer(Modifier.height(Dimens.spacingLarge))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(Dimens.spacingLarge))
-            DayActivities(date = selectedDate, activities = selectedDayActivities)
+            DayActivities(
+                date = selectedDate,
+                activities = selectedDayActivities,
+                onActivityClick = onActivityClick
+            )
         }
     }
 }
@@ -108,13 +114,13 @@ private fun dayToSelectIn(month: YearMonth, today: LocalDate): LocalDate {
 
 /** Fake activities */
 private val calendarPreviewActivities = listOf(
-    CalendarActivity(LocalDate.of(2026, 10, 8), "Upper body", "38 min · 5 exercises", isRun = false),
-    CalendarActivity(LocalDate.of(2026, 10, 12), "Easy run", "4.10 km · 25:12", isRun = true),
-    CalendarActivity(LocalDate.of(2026, 10, 15), "Legs", "45 min · 4 exercises", isRun = false),
-    CalendarActivity(LocalDate.of(2026, 10, 18), "Full body workout", "42 min · 4 exercises", isRun = false),
-    CalendarActivity(LocalDate.of(2026, 10, 18), "Easy run", "5.24 km · 32:46", isRun = true),
-    CalendarActivity(LocalDate.of(2026, 10, 22), "Upper body", "40 min · 5 exercises", isRun = false),
-    CalendarActivity(LocalDate.of(2026, 10, 26), "Long run", "10.02 km · 58:40", isRun = true),
+    CalendarActivity(LocalDate.of(2026, 10, 8), "Upper body", "38 min · 5 exercises", isRun = false, id = 1),
+    CalendarActivity(LocalDate.of(2026, 10, 12), "Easy run", "4.10 km · 25:12", isRun = true, id = 1),
+    CalendarActivity(LocalDate.of(2026, 10, 15), "Legs", "45 min · 4 exercises", isRun = false, id = 2),
+    CalendarActivity(LocalDate.of(2026, 10, 18), "Full body workout", "42 min · 4 exercises", isRun = false, id = 3),
+    CalendarActivity(LocalDate.of(2026, 10, 18), "Easy run", "5.24 km · 32:46", isRun = true, id = 2),
+    CalendarActivity(LocalDate.of(2026, 10, 22), "Upper body", "40 min · 5 exercises", isRun = false, id = 4),
+    CalendarActivity(LocalDate.of(2026, 10, 26), "Long run", "10.02 km · 58:40", isRun = true, id = 3),
 )
 
 @Preview(showBackground = true, heightDp = 800)
@@ -125,6 +131,7 @@ private fun CalendarScreenPreview() {
             shownMonth = YearMonth.of(2026, 10),
             onMonthChange = {},
             activities = calendarPreviewActivities,
+            onActivityClick = {},
             today = LocalDate.of(2026, 10, 18)
         )
     }
@@ -138,6 +145,7 @@ private fun CalendarScreenEmptyPreview() {
             shownMonth = YearMonth.of(2026, 10),
             onMonthChange = {},
             activities = emptyList(),
+            onActivityClick = {},
             today = LocalDate.of(2026, 10, 18)
         )
     }

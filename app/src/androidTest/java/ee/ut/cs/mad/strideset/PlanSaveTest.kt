@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import ee.ut.cs.mad.strideset.data.model.Exercise
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
 import ee.ut.cs.mad.strideset.data.model.PlanExercise
@@ -138,5 +140,22 @@ class PlanSaveTest {
         assertEquals("Updated", saved!!.name)
         assertEquals(12, saved!!.exercises.single().sets.single().reps)
         assertEquals(45.359237, saved!!.exercises.single().sets.single().weightKg!!, 0.000001)
+    }
+
+    @Test
+    fun popupWeightIgnoresAThirdDecimal() {
+        val exercise = Exercise(1, "Squat", ExerciseType.BARBELL)
+        val plan = WorkoutPlan(13, "Test plan", listOf(PlanExercise(exercise, listOf(PlanSet(5, 60.0)))))
+        compose.setContent {
+            StrideSetTheme {
+                PlanEditorScreen(plan, WeightUnit.POUNDS, listOf(exercise), onBack = {})
+            }
+        }
+        compose.onNodeWithText("Click for details").performClick()
+        // 60 kg = 132.28 lb. The bug report case: 132.5 is fine, 132.5023 is not accepted.
+        compose.onNodeWithText("132.28").performTextReplacement("132.5")
+        compose.onNodeWithText("132.5").performTextReplacement("132.5023")
+        compose.onNodeWithText("132.5").assertIsDisplayed()
+        compose.onAllNodesWithText("132.5023").assertCountEquals(0)
     }
 }

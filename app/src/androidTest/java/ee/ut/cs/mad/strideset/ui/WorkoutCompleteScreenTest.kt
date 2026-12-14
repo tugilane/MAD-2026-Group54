@@ -6,9 +6,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import ee.ut.cs.mad.strideset.data.model.Exercise
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
+import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutExercise
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
@@ -28,6 +28,7 @@ class WorkoutCompleteScreenTest {
             StrideSetTheme {
                 WorkoutCompleteScreen(
                     workout = finishedWorkout(),
+                    weightUnit = WeightUnit.KILOGRAMS,
                     onViewCalendar = {},
                     onDone = {},
                 )
@@ -54,6 +55,7 @@ class WorkoutCompleteScreenTest {
             StrideSetTheme {
                 WorkoutCompleteScreen(
                     workout = finishedWorkout(),
+                    weightUnit = WeightUnit.KILOGRAMS,
                     onViewCalendar = { viewedCalendar = true },
                     onDone = { done = true },
                 )
@@ -65,6 +67,24 @@ class WorkoutCompleteScreenTest {
 
         assertTrue(viewedCalendar)
         assertTrue(done)
+    }
+
+    @Test
+    fun poundsShowCompletedSetsInPounds() {
+        compose.setContent {
+            StrideSetTheme {
+                WorkoutCompleteScreen(
+                    workout = finishedWorkout(),
+                    weightUnit = WeightUnit.POUNDS,
+                    onViewCalendar = {},
+                    onDone = {},
+                )
+            }
+        }
+
+        // The stored 80 kg is converted (A) and labelled "lb" (B).
+        compose.onNodeWithText("8 × 176.37 lb").assertIsDisplayed()
+        compose.onAllNodesWithText("8 × 80 kg").assertCountEquals(0)
     }
 
     private fun finishedWorkout() = Workout(

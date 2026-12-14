@@ -33,6 +33,7 @@ import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
 import ee.ut.cs.mad.strideset.data.model.WorkoutPlan
 import ee.ut.cs.mad.strideset.data.model.Run
+import ee.ut.cs.mad.strideset.ui.calendar.CalendarActivityDetails
 import ee.ut.cs.mad.strideset.ui.calendar.CalendarScreen
 import ee.ut.cs.mad.strideset.ui.calendar.calendarActivitiesFrom
 import ee.ut.cs.mad.strideset.ui.calendar.calendarGridDays
@@ -82,6 +83,8 @@ fun StrideSetApp(
     },
     finishedWorkouts: (LocalDate, LocalDate) -> Flow<List<Workout>> = { _, _ -> emptyFlow() },
     finishedRuns: (LocalDate, LocalDate) -> Flow<List<Run>> = { _, _ -> emptyFlow() },
+    /** The unfinished run, or null. Home shows "Resume run" while there is one. */
+    activeRunFlow: Flow<Run?> = emptyFlow(),
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.Home) }
 
@@ -89,6 +92,7 @@ fun StrideSetApp(
     var completedWorkout by remember { mutableStateOf<Workout?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val activeWorkout by activeWorkoutFlow.collectAsState(initial = null)
+    val activeRun by activeRunFlow.collectAsState(initial = null)
 
     LaunchedEffect(openRunRequest) {
         if (openRunRequest > 0) destination = AppDestination.Run
@@ -117,8 +121,18 @@ fun StrideSetApp(
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (destination == AppDestination.Home) {
                 HomeScreen(
-                    onStartWorkout = { destination = AppDestination.ChooseWorkout },
-                    onStartRun = { destination = AppDestination.Run }
+                    hasActiveWorkout = activeWorkout != null,
+                    hasActiveRun = activeRun != null,
+                    onWorkoutClick = {
+                        // An unfinished workout is resumed directly. Going through Choose workout would let the
+                        // user pick a plan that is then silently ignored, because only one workout can be active.
+                        if (activeWorkout != null) {
+                            destination = AppDestination.Workout
+                        } else {
+                            destination = AppDestination.ChooseWorkout
+                        }
+                    },
+                    onRunClick = { destination = AppDestination.Run }
                 )
             } else if (destination == AppDestination.Settings) {
                 SettingsScreen(
@@ -152,6 +166,7 @@ fun StrideSetApp(
                 } else {
                     WorkoutScreen(
                         workout = workout,
+                        weightUnit = settings.weightUnit,
                         exercises = availableExercises.collectAsState(initial = emptyList()).value,
                         onAddExercise = { exercise ->
                             coroutineScope.launch { onAddWorkoutExercise(workout.id, exercise) }
@@ -174,13 +189,15 @@ fun StrideSetApp(
                                 }
                             }
                         },
-                        onMinimize = { destination = AppDestination.Calendar },
+                        // Home then shows "Resume workout", so the user sees the workout is still running.
+                        onMinimize = { destination = AppDestination.Home },
                     )
                 }
             } else if (destination == AppDestination.WorkoutComplete) {
                 completedWorkout?.let { workout ->
                     WorkoutCompleteScreen(
                         workout = workout,
+                        weightUnit = settings.weightUnit,
                         onViewCalendar = { destination = AppDestination.Calendar },
                         onDone = {
                             completedWorkout = null
@@ -225,10 +242,29 @@ fun StrideSetApp(
                     distanceUnit = settings.distanceUnit,
                     resources = LocalContext.current.resources
                 )
+                // The opened details popup: the workout's or run's id plus which of the two it is, because workouts
+                // and runs are stored in separate tables and can share an id. rememberSaveable keeps the popup
+                // open when the phone is rotated. null = no popup.
+                var openedActivityId by rememberSaveable { mutableStateOf<Long?>(null) }
+                var openedActivityIsRun by rememberSaveable { mutableStateOf(false) }
+
                 CalendarScreen(
                     shownMonth = calendarMonth,
                     onMonthChange = { newMonth -> calendarMonth = newMonth },
                     activities = activities,
+                    onActivityClick = { activity ->
+                        openedActivityId = activity.id
+                        openedActivityIsRun = activity.isRun
+                    },
+                )
+                CalendarActivityDetails(
+                    openedId = openedActivityId,
+                    openedIsRun = openedActivityIsRun,
+                    workouts = workouts,
+                    runs = runs,
+                    weightUnit = settings.weightUnit,
+                    distanceUnit = settings.distanceUnit,
+                    onClose = { openedActivityId = null },
                 )
             } else if (destination == AppDestination.Run) {
                 runContent(goBack)
