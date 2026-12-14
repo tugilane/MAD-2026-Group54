@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import ee.ut.cs.mad.strideset.data.model.UnitSettings
 import ee.ut.cs.mad.strideset.data.repository.EmptyWorkoutException
 import ee.ut.cs.mad.strideset.data.repository.ExerciseNameTakenException
+import ee.ut.cs.mad.strideset.data.repository.InvalidCompletedWorkoutException
 import ee.ut.cs.mad.strideset.ui.StrideSetApp
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import ee.ut.cs.mad.strideset.running.RunTrackingService
@@ -129,10 +130,10 @@ class MainActivity : ComponentActivity() {
                             workoutRepository.observeWorkout(workoutId).first()
                         } catch (error: Exception) {
                             if (error is CancellationException) throw error
-                            val message = if (error is EmptyWorkoutException) {
-                                R.string.workout_finish_requires_completed_set
-                            } else {
-                                R.string.workout_finish_error
+                            val message = when (error) {
+                                is EmptyWorkoutException -> R.string.workout_finish_requires_completed_set
+                                is InvalidCompletedWorkoutException -> R.string.workout_finish_invalid_completed_set
+                                else -> R.string.workout_finish_error
                             }
                             Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                             null

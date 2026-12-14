@@ -4,7 +4,10 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import ee.ut.cs.mad.strideset.data.model.ExerciseType
 import kotlinx.coroutines.flow.Flow
+
+enum class WorkoutFinishResult { FINISHED, NO_COMPLETED_SETS, INVALID_COMPLETED_SETS }
 
 @Dao
 interface WorkoutDao {
@@ -66,6 +69,31 @@ interface WorkoutDao {
     )
     suspend fun countCompletedSets(workoutId: Long): Int
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM workout_sets
+        JOIN workout_exercises ON workout_exercises.id = workout_sets.workoutExerciseId
+        JOIN exercises ON exercises.id = workout_exercises.exerciseId
+        WHERE workout_exercises.workoutId = :workoutId
+          AND workout_sets.isCompleted = 1
+          AND (workout_sets.reps <= 0 OR
+              (exercises.type != 'BODYWEIGHT' AND
+                  (workout_sets.weightKg <= 0 OR NOT (workout_sets.weightKg < 1e999))))
+        """
+    )
+    suspend fun countInvalidCompletedSets(workoutId: Long): Int
+
+    @Query(
+        """
+        SELECT exercises.type FROM workout_sets
+        JOIN workout_exercises ON workout_exercises.id = workout_sets.workoutExerciseId
+        JOIN exercises ON exercises.id = workout_exercises.exerciseId
+        WHERE workout_sets.id = :setId
+        LIMIT 1
+        """
+    )
+    suspend fun getExerciseTypeForSet(setId: Long): ExerciseType?
+
     // Next free position: 0 when empty, otherwise the highest + 1.
     @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM workout_exercises WHERE workoutId = :workoutId")
     suspend fun nextExercisePosition(workoutId: Long): Int
@@ -87,11 +115,30 @@ interface WorkoutDao {
     @Insert
     suspend fun insertSets(sets: List<WorkoutSetEntity>)
 
-    @Query("UPDATE workout_sets SET reps = :reps, weightKg = :weightKg, isCompleted = :isCompleted WHERE id = :id")
-    suspend fun updateSet(id: Long, reps: Int, weightKg: Double, isCompleted: Boolean)
+    @Query(
+        """
+        UPDATE workout_sets
+        SET reps = :reps, weightKg = :weightKg, isCompleted = :isCompleted
+        WHERE id = :id AND EXISTS (
+            SELECT 1 FROM workout_exercises
+            JOIN workouts ON workouts.id = workout_exercises.workoutId
+            WHERE workout_exercises.id = workout_sets.workoutExerciseId
+              AND workouts.finishedAt IS NULL
+        )
+        """
+    )
+    suspend fun updateSetIfWorkoutActive(id: Long, reps: Int, weightKg: Double, isCompleted: Boolean): Int
 
     @Query("UPDATE workouts SET finishedAt = :finishedAt WHERE id = :id")
     suspend fun setFinishedAt(id: Long, finishedAt: Long)
+
+    @Transaction
+    suspend fun finishWorkoutIfValid(workoutId: Long, finishedAt: Long): WorkoutFinishResult {
+        if (countInvalidCompletedSets(workoutId) > 0) return WorkoutFinishResult.INVALID_COMPLETED_SETS
+        if (countCompletedSets(workoutId) == 0) return WorkoutFinishResult.NO_COMPLETED_SETS
+        setFinishedAt(workoutId, finishedAt)
+        return WorkoutFinishResult.FINISHED
+    }
 
     @Query("DELETE FROM workout_exercises WHERE id = :id")
     suspend fun deleteExercise(id: Long)

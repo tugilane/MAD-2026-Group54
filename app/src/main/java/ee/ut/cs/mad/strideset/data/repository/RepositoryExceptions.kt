@@ -5,3 +5,6 @@ class ExerciseNameTakenException(name: String) :
 
 class EmptyWorkoutException :
     Exception("A workout needs at least one completed set before it can be finished")
+
+class InvalidCompletedWorkoutException :
+    Exception("A workout cannot finish while it has invalid completed sets")

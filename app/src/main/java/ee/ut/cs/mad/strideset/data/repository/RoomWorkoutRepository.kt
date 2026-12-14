@@ -3,11 +3,13 @@ package ee.ut.cs.mad.strideset.data.repository
 import ee.ut.cs.mad.strideset.data.local.StartingExercise
 import ee.ut.cs.mad.strideset.data.local.WorkoutDao
 import ee.ut.cs.mad.strideset.data.local.WorkoutEntity
+import ee.ut.cs.mad.strideset.data.local.WorkoutFinishResult
 import ee.ut.cs.mad.strideset.data.local.WorkoutSetEntity
 import ee.ut.cs.mad.strideset.data.local.toModel
 import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
+import ee.ut.cs.mad.strideset.data.model.isValidForCompletion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
@@ -80,14 +82,27 @@ class RoomWorkoutRepository(
 
     override suspend fun updateSet(set: WorkoutSet) {
         requireValidSet(set.reps, set.weightKg)
-        dao.updateSet(set.id, set.reps, set.weightKg, set.isCompleted)
+        if (set.isCompleted) {
+            val exerciseType = requireNotNull(dao.getExerciseTypeForSet(set.id)) {
+                "No workout set with id ${set.id}"
+            }
+            require(set.isValidForCompletion(exerciseType)) {
+                "Completed sets need positive reps and, except for bodyweight, positive weight"
+            }
+        }
+        check(dao.updateSetIfWorkoutActive(set.id, set.reps, set.weightKg, set.isCompleted) == 1) {
+            "The workout has finished or the set no longer exists"
+        }
     }
 
     override suspend fun deleteSet(setId: Long) = dao.deleteSet(setId)
 
     override suspend fun finishWorkout(workoutId: Long) {
-        if (dao.countCompletedSets(workoutId) == 0) throw EmptyWorkoutException()
-        dao.setFinishedAt(workoutId, clock.millis())
+        when (dao.finishWorkoutIfValid(workoutId, clock.millis())) {
+            WorkoutFinishResult.FINISHED -> Unit
+            WorkoutFinishResult.NO_COMPLETED_SETS -> throw EmptyWorkoutException()
+            WorkoutFinishResult.INVALID_COMPLETED_SETS -> throw InvalidCompletedWorkoutException()
+        }
     }
 
     override suspend fun discardWorkout(workoutId: Long) = dao.deleteWorkout(workoutId)
@@ -111,6 +126,6 @@ class RoomWorkoutRepository(
 
     private fun requireValidSet(reps: Int, weightKg: Double) {
         require(reps >= 0) { "Reps can't be negative" }
-        require(weightKg >= 0) { "Weight can't be negative" }
+        require(weightKg.isFinite() && weightKg >= 0) { "Weight must be finite and can't be negative" }
     }
 }
