@@ -3,6 +3,7 @@
 Shared team tracker and source for the Stage 4 report. Update it after each merged PR or test session, one line per entry.
 Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not applicable (say why).
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
+Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
 _Last updated: 2026-12-14 · `main` at `0d720d4`_
 
@@ -52,7 +53,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 |---|---|---|---|
 | 1 | Test all features and user flows | 🟡 | Unit bugs found by hand (#47, #49). Next: full T1–T11 pass on `rc1` |
 | 2 | Multiple devices, screen sizes, OS versions | ⬜ | Only Samsung SM-A546B (Android 17) + API 37 emulator. Next: small screen + API 26/29 emulator |
-| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Network ➖ offline app. Next: T11 timings, airplane-mode pass |
+| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; see [QA results](stage-4-qa.md). T11 timings remain outstanding. |
 | 4 | Security, permissions, auth, sensitive data | ⬜ | Auth ➖ (no accounts). Next: T8; decide Android Auto Backup (`allowBackup="true"`) |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55). Next: open bugs below |
