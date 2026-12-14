@@ -1,6 +1,9 @@
 package ee.ut.cs.mad.strideset.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +31,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,21 +45,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ee.ut.cs.mad.strideset.R
-import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.Exercise
+import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.ExerciseType
 import ee.ut.cs.mad.strideset.data.model.WeightUnit
 import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutExercise
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
 import ee.ut.cs.mad.strideset.data.model.toKg
+import ee.ut.cs.mad.strideset.data.model.hasInvalidCompletedSets
+import ee.ut.cs.mad.strideset.data.model.hasValidCompletedSet
+import ee.ut.cs.mad.strideset.data.model.isValidForCompletion
+import ee.ut.cs.mad.strideset.ui.components.ExercisePickerPopup
 import ee.ut.cs.mad.strideset.ui.components.PrimaryButton
 import ee.ut.cs.mad.strideset.ui.components.ScreenLayout
 import ee.ut.cs.mad.strideset.ui.components.SecondaryButton
-import ee.ut.cs.mad.strideset.ui.components.ExercisePickerPopup
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 
@@ -74,8 +81,8 @@ internal fun WorkoutScreen(
     exercises: List<Exercise> = emptyList(),
     onAddExercise: (Exercise) -> Unit,
     onAddSet: (Long) -> Unit,
-    onSetChanged: (WorkoutSet) -> Unit,
-    onFinishWorkout: () -> Unit,
+    onSetChanged: suspend (WorkoutSet) -> Unit,
+    onFinishWorkout: suspend () -> Unit,
     onDiscardWorkout: () -> Unit,
     onMinimize: () -> Unit,
     initialNow: Instant = Instant.now(),
@@ -85,9 +92,56 @@ internal fun WorkoutScreen(
     var showDiscardDialog by remember(workout.id) { mutableStateOf(false) }
     var showBackDialog by remember(workout.id) { mutableStateOf(false) }
     var showExercisePicker by remember(workout.id) { mutableStateOf(false) }
-    var showFinishValidation by remember(workout.id) { mutableStateOf(false) }
+    var finishValidationMessage by remember(workout.id) { mutableStateOf<Int?>(null) }
+    val editedSetsState = remember(workout.id) { mutableStateOf<Map<Long, WorkoutSet>>(emptyMap()) }
+    var editedSets by editedSetsState
+    val lastSetUpdateJobState = remember(workout.id) { mutableStateOf<Job?>(null) }
+    var lastSetUpdateJob by lastSetUpdateJobState
+    var finishInProgress by remember(workout.id) { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val latestWorkout by rememberUpdatedState(workout)
 
-    BackHandler { showBackDialog = true }
+    fun validationMessage(candidate: Workout): Int? = when {
+        candidate.hasInvalidCompletedSets() -> R.string.workout_finish_invalid_completed_set
+        !candidate.hasValidCompletedSet() -> R.string.workout_finish_requires_completed_set
+        else -> null
+    }
+
+    fun saveSet(set: WorkoutSet) {
+        if (finishInProgress) return
+        editedSets = editedSets + (set.id to set)
+        val previousUpdate = lastSetUpdateJob
+        lastSetUpdateJob = coroutineScope.launch {
+            previousUpdate?.join()
+            onSetChanged(set)
+        }
+    }
+
+    fun attemptFinish(): Boolean {
+        val message = validationMessage(workout.withSetDrafts(editedSets))
+        finishValidationMessage = message
+        if (message != null || finishInProgress) return false
+
+        finishInProgress = true
+        coroutineScope.launch {
+            try {
+                while (true) {
+                    val pendingUpdate = lastSetUpdateJobState.value
+                    pendingUpdate?.join()
+                    if (pendingUpdate === lastSetUpdateJobState.value) break
+                }
+
+                val latestMessage = validationMessage(latestWorkout.withSetDrafts(editedSetsState.value))
+                finishValidationMessage = latestMessage
+                if (latestMessage == null) onFinishWorkout()
+            } finally {
+                finishInProgress = false
+            }
+        }
+        return true
+    }
+
+    BackHandler(enabled = !finishInProgress) { showBackDialog = true }
 
     LaunchedEffect(workout.id, workout.startedAt, workout.finishedAt) {
         while (!workout.isFinished) {
@@ -95,14 +149,19 @@ internal fun WorkoutScreen(
             now = Instant.now()
         }
     }
-    LaunchedEffect(workout.completedSetCount) {
-        if (workout.completedSetCount > 0) showFinishValidation = false
+    LaunchedEffect(workout, editedSets) {
+        val currentWorkout = workout.withSetDrafts(editedSets)
+        if (currentWorkout.hasValidCompletedSet() && !currentWorkout.hasInvalidCompletedSets()) {
+            finishValidationMessage = null
+        }
     }
+
+    val displayedWorkout = workout.withSetDrafts(editedSets)
 
     Box(Modifier.fillMaxSize()) {
         ScreenLayout(
             title = stringResource(R.string.workout_title),
-            onBack = { showBackDialog = true },
+            onBack = { if (!finishInProgress) showBackDialog = true },
             actions = {
                 Text(
                     text = pluralStringResource(
@@ -133,37 +192,44 @@ internal fun WorkoutScreen(
                     )
                 }
 
-                if (workout.exercises.isEmpty()) {
+                if (displayedWorkout.exercises.isEmpty()) {
                     EmptyWorkoutCard()
                 } else {
-                    workout.exercises.forEach { exercise ->
+                    displayedWorkout.exercises.forEach { exercise ->
                         WorkoutExerciseCard(
                             exercise = exercise,
                             weightUnit = weightUnit,
                             lastPerformance = lastPerformance[exercise.exercise.id],
-                            onSetChanged = onSetChanged,
+                            finishInProgress = finishInProgress,
+                            onSetChanged = ::saveSet,
                             onAddSet = { onAddSet(exercise.id) },
                         )
                     }
                 }
 
-                SecondaryButton(R.string.add_exercise, onClick = { showExercisePicker = true })
+                SecondaryButton(
+                    R.string.add_exercise,
+                    onClick = { showExercisePicker = true },
+                    enabled = !finishInProgress,
+                )
 
-                if (showFinishValidation) {
+                finishValidationMessage?.let { message ->
                     Text(
-                        text = stringResource(R.string.workout_finish_requires_completed_set),
+                        text = stringResource(message),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                PrimaryButton(R.string.finish_workout, onClick = {
-                    if (workout.completedSetCount == 0) {
-                        showFinishValidation = true
-                    } else {
-                        onFinishWorkout()
-                    }
-                })
-                SecondaryButton(R.string.discard_workout, onClick = { showDiscardDialog = true })
+                PrimaryButton(
+                    R.string.finish_workout,
+                    onClick = { attemptFinish() },
+                    enabled = !finishInProgress,
+                )
+                SecondaryButton(
+                    R.string.discard_workout,
+                    onClick = { showDiscardDialog = true },
+                    enabled = !finishInProgress,
+                )
             }
         }
 
@@ -172,11 +238,13 @@ internal fun WorkoutScreen(
                 Text(stringResource(R.string.discard_workout_title), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.discard_workout_message), style = MaterialTheme.typography.bodyMedium)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { showDiscardDialog = false }) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = { showDiscardDialog = false }, enabled = !finishInProgress) {
+                        Text(stringResource(R.string.cancel))
+                    }
                     TextButton(onClick = {
                         showDiscardDialog = false
                         onDiscardWorkout()
-                    }) { Text(stringResource(R.string.confirm_discard)) }
+                    }, enabled = !finishInProgress) { Text(stringResource(R.string.confirm_discard)) }
                 }
             }
         }
@@ -185,30 +253,27 @@ internal fun WorkoutScreen(
             WorkoutModal {
                 Text(stringResource(R.string.workout_leave_title), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.workout_leave_message), style = MaterialTheme.typography.bodyMedium)
-                if (showFinishValidation) {
+                finishValidationMessage?.let { message ->
                     Text(
-                        text = stringResource(R.string.workout_finish_requires_completed_set),
+                        text = stringResource(message),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 TextButton(onClick = {
-                    if (workout.completedSetCount == 0) {
-                        showFinishValidation = true
-                    } else {
-                        showBackDialog = false
-                        onFinishWorkout()
-                    }
-                }) { Text(stringResource(R.string.finish_and_save)) }
+                    if (attemptFinish()) showBackDialog = false
+                }, enabled = !finishInProgress) { Text(stringResource(R.string.finish_and_save)) }
                 TextButton(onClick = {
                     showBackDialog = false
                     onMinimize()
-                }) { Text(stringResource(R.string.workout_background)) }
+                }, enabled = !finishInProgress) { Text(stringResource(R.string.workout_background)) }
                 TextButton(onClick = {
                     showBackDialog = false
                     showDiscardDialog = true
-                }) { Text(stringResource(R.string.discard_workout)) }
-                TextButton(onClick = { showBackDialog = false }) { Text(stringResource(R.string.continue_workout)) }
+                }, enabled = !finishInProgress) { Text(stringResource(R.string.discard_workout)) }
+                TextButton(onClick = { showBackDialog = false }, enabled = !finishInProgress) {
+                    Text(stringResource(R.string.continue_workout))
+                }
             }
         }
 
@@ -277,11 +342,18 @@ private fun WorkoutModal(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
+private fun Workout.withSetDrafts(drafts: Map<Long, WorkoutSet>): Workout = copy(
+    exercises = exercises.map { exercise ->
+        exercise.copy(sets = exercise.sets.map { drafts[it.id] ?: it })
+    },
+)
+
 @Composable
 private fun WorkoutExerciseCard(
     exercise: WorkoutExercise,
     weightUnit: WeightUnit,
     lastPerformance: ExercisePerformance?,
+    finishInProgress: Boolean,
     onSetChanged: (WorkoutSet) -> Unit,
     onAddSet: () -> Unit,
 ) {
@@ -317,10 +389,12 @@ private fun WorkoutExerciseCard(
                     weightUnit = weightUnit,
                     previousSet = lastPerformance?.sets?.getOrNull(index),
                     bodyweight = exercise.exercise.type == ExerciseType.BODYWEIGHT,
+                    exerciseType = exercise.exercise.type,
+                    editable = !finishInProgress,
                     onSetChanged = onSetChanged,
                 )
             }
-            SecondaryButton(R.string.add_set, onAddSet)
+            SecondaryButton(R.string.add_set, onAddSet, enabled = !finishInProgress)
         }
     }
 }
@@ -332,6 +406,8 @@ private fun WorkoutSetRow(
     weightUnit: WeightUnit,
     previousSet: WorkoutSet?,
     bodyweight: Boolean,
+    exerciseType: ExerciseType,
+    editable: Boolean,
     onSetChanged: (WorkoutSet) -> Unit,
 ) {
     var repsText by remember(set.id, set.reps) { mutableStateOf(set.reps.toString()) }
@@ -339,7 +415,41 @@ private fun WorkoutSetRow(
     var weightText by remember(set.id, set.weightKg, weightUnit) {
         mutableStateOf(formatDisplayWeight(set.weightKg, weightUnit))
     }
+    var validationMessage by remember(set.id) { mutableStateOf<Int?>(null) }
+
+    val reps = repsText.toIntOrNull() ?: 0
+    val weightInSelectedUnit = weightText.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
+    val weightKg = if (bodyweight) set.weightKg else weightUnit.toKg(weightInSelectedUnit)
+    val draftSet = set.copy(reps = reps, weightKg = weightKg)
+    val validCompleted = draftSet.isValidForCompletion(exerciseType)
+
     val weightUnitLabel = stringResource(weightUnitSymbol(weightUnit))
+
+
+    LaunchedEffect(set.id, set.isCompleted, validCompleted) {
+        if (set.isCompleted && !validCompleted) {
+            validationMessage = if (draftSet.reps <= 0) {
+                R.string.workout_set_reps_required
+            } else {
+                R.string.workout_set_weight_required
+            }
+            onSetChanged(draftSet.copy(isCompleted = false))
+        }
+    }
+
+    fun reportEditedSet(reps: Int, weightKg: Double) {
+        val updated = set.copy(reps = reps, weightKg = weightKg)
+        if (set.isCompleted && !updated.isValidForCompletion(exerciseType)) {
+            validationMessage = if (reps <= 0) {
+                R.string.workout_set_reps_required
+            } else {
+                R.string.workout_set_weight_required
+            }
+            onSetChanged(updated.copy(isCompleted = false))
+        } else {
+            onSetChanged(updated)
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -347,95 +457,138 @@ private fun WorkoutSetRow(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.workout_set_label, setNumber),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                previousSet?.let {
-                    val previousPerformance = if (bodyweight) {
-                        stringResource(R.string.last_performance_bodyweight, it.reps)
-                    } else {
-                        stringResource(
-                            R.string.last_performance_weighted,
-                            it.reps,
-                            formatDisplayWeight(it.weightKg, weightUnit),
-                            weightUnitLabel,
-                        )
-                    }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
+                ) {
                     Text(
-                        text = stringResource(R.string.last_performance_label, previousPerformance),
-                        style = MaterialTheme.typography.labelSmall,
+                        text = stringResource(R.string.workout_set_label, setNumber),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
-            CompactNumberField(
-                value = repsText,
-                description = stringResource(R.string.set_reps_description, setNumber),
-                keyboardType = KeyboardType.Number,
-                modifier = Modifier.width(48.dp),
-                onValueChange = { value ->
-                    if (value.all { it in '0'..'9' }) {
-                        repsText = value
-                        value.toIntOrNull()?.let { onSetChanged(set.copy(reps = it)) }
+                    previousSet?.let {
+                        val previousPerformance = if (bodyweight) {
+                            stringResource(R.string.last_performance_bodyweight, it.reps)
+                        } else {
+                            stringResource(
+                                R.string.last_performance_weighted,
+                                it.reps,
+                                formatDisplayWeight(it.weightKg, weightUnit),
+                                weightUnitLabel
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.last_performance_label, previousPerformance),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                },
-            )
-            Text("×", style = MaterialTheme.typography.bodyMedium)
-            if (bodyweight) {
-                Text(
-                    text = stringResource(R.string.reps_unit),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
+                }
                 CompactNumberField(
-                    value = weightText,
-                    description = stringResource(R.string.set_weight_description, setNumber),
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.width(72.dp),
+                    value = repsText,
+                    description = stringResource(R.string.set_reps_description, setNumber),
+                    keyboardType = KeyboardType.Number,
+                    modifier = Modifier.width(48.dp),
+                    enabled = editable,
                     onValueChange = { value ->
-                        // Ignore keystrokes that would make an invalid weight, e.g. a 3rd decimal.
-                        if (isValidWeightInput(value)) {
-                            weightText = value
-                            val typedWeight = value.toDoubleOrNull()
-                            // isFinite() guards against a huge number of digits becoming Infinity.
-                            if (typedWeight != null && typedWeight.isFinite()) {
-                                // The user types in their own unit, but sets are stored in kg.
-                                onSetChanged(set.copy(weightKg = weightUnit.toKg(typedWeight)))
-                            }
+                        if (editable && value.all { it in '0'..'9' }) {
+                            repsText = value
+                            reportEditedSet(
+                                value.toIntOrNull() ?: 0,
+                                weightKg
+                            )
                         }
                     },
                 )
-                Text(
-                    text = weightUnitLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text("×", style = MaterialTheme.typography.bodyMedium)
+                if (bodyweight) {
+                    Text(
+                        text = stringResource(R.string.reps_unit),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    CompactNumberField(
+                        value = weightText,
+                        description = stringResource(R.string.set_weight_description, setNumber),
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.width(72.dp),
+                        enabled = editable,
+                        onValueChange = { value ->
+                            // Ignore invalid weight text, including more than two decimal places.
+                            if (editable && isValidWeightInput(value)) {
+                                weightText = value
+                                val enteredWeight = value.toDoubleOrNull()
+                                    ?.takeIf { it.isFinite() }
+                                // isFinite() guards against a huge number of digits becoming Infinity.
+                                if (enteredWeight != null) {
+                                    // The user types in their own unit; sets are stored in kg.
+                                    reportEditedSet(
+                                        reps,
+                                        weightUnit.toKg(enteredWeight),
+                                    )
+                                }
+                            }
+                        },
+                    )
+                    Text(
+                        text = weightUnitLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                val isChecked = draftSet.isCompleted && validCompleted
+                val completionDescription = stringResource(
+                    if (isChecked) {
+                        R.string.mark_set_incomplete
+                    } else {
+                        R.string.mark_set_complete
+                    },
+                    setNumber,
+                )
+                Checkbox(
+                    checked = isChecked,
+                    onCheckedChange = { checked ->
+                        if (!checked) {
+                            validationMessage = null
+                            onSetChanged(draftSet.copy(isCompleted = false))
+                        } else if (draftSet.isValidForCompletion(exerciseType)) {
+                            validationMessage = null
+                            onSetChanged(draftSet.copy(isCompleted = true))
+                        } else {
+                            validationMessage = if (reps <= 0) {
+                                R.string.workout_set_reps_required
+                            } else {
+                                R.string.workout_set_weight_required
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .size(Dimens.minTouchTarget)
+                        .semantics {
+                            contentDescription = completionDescription
+                        },
+                    enabled = editable,
                 )
             }
-            val completionDescription = stringResource(
-                if (set.isCompleted) R.string.mark_set_incomplete else R.string.mark_set_complete,
-                setNumber,
-            )
-            Checkbox(
-                checked = set.isCompleted,
-                onCheckedChange = { onSetChanged(set.copy(isCompleted = it)) },
-                modifier = Modifier
-                    .size(Dimens.minTouchTarget)
-                    .semantics {
-                        contentDescription = completionDescription
-                    },
-            )
+
+            validationMessage?.let { message ->
+                Text(
+                    text = stringResource(message),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }
@@ -446,6 +599,7 @@ private fun CompactNumberField(
     description: String,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onValueChange: (String) -> Unit,
 ) {
     Surface(
@@ -459,6 +613,7 @@ private fun CompactNumberField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
+            enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall),

@@ -95,7 +95,10 @@
     <string name="discard_workout_message">This workout and its sets will be deleted.</string>
     <string name="confirm_discard">Discard</string>
     <string name="cancel">Cancel</string>
-    <string name="workout_finish_requires_completed_set">Complete at least one set before finishing.</string>
+    <string name="workout_finish_requires_completed_set">Complete at least one valid set before finishing.</string>
+    <string name="workout_finish_invalid_completed_set">Correct or uncheck invalid completed sets before finishing.</string>
+    <string name="workout_set_reps_required">Enter at least one rep before completing this set.</string>
+    <string name="workout_set_weight_required">Enter a weight greater than zero for this exercise.</string>
     <string name="workout_set_label">SET %1$d</string>
     <string name="set_reps_description">Repetitions for set %1$d</string>
     <string name="set_weight_description">Weight for set %1$d</string>

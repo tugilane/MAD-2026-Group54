@@ -12,13 +12,16 @@ import ee.ut.cs.mad.strideset.data.model.Workout
 import ee.ut.cs.mad.strideset.data.model.WorkoutPlan
 import ee.ut.cs.mad.strideset.data.model.WorkoutSet
 import ee.ut.cs.mad.strideset.data.repository.EmptyWorkoutException
+import ee.ut.cs.mad.strideset.data.repository.InvalidCompletedWorkoutException
 import ee.ut.cs.mad.strideset.data.repository.RoomExerciseRepository
 import ee.ut.cs.mad.strideset.data.repository.RoomWorkoutPlanRepository
 import ee.ut.cs.mad.strideset.data.repository.RoomWorkoutRepository
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -213,7 +216,48 @@ class RoomWorkoutRepositoryTest {
         assertThrows(IllegalArgumentException::class.java) { runBlocking { workouts.addSet(squat, 8, Double.NaN) } }
     }
 
+    @Test
+    fun incompleteZeroPlaceholdersAreAllowedButInvalidWeightedSetsCannotBeCompleted() = runBlocking<Unit> {
+        val id = workouts.startWorkout()
+        val squat = workouts.addExercise(id, exercise("Squat").id)
+        val zeroReps = workouts.addSet(squat, reps = 0, weightKg = 0.0)
+        val zeroWeight = workouts.addSet(squat, reps = 8, weightKg = 0.0)
+
+        workouts.updateSet(WorkoutSet(id = zeroReps, reps = 0, weightKg = 0.0, isCompleted = false))
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { workouts.updateSet(WorkoutSet(id = zeroReps, reps = 0, weightKg = 0.0, isCompleted = true)) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { workouts.updateSet(WorkoutSet(id = zeroWeight, reps = 8, weightKg = 0.0, isCompleted = true)) }
+        }
+
+        assertTrue(loadWorkout(id).exercises.single().sets.none { it.isCompleted })
+    }
+
+    @Test
+    fun bodyweightSetCanBeCompletedWithZeroWeightWhenRepsArePositive() = runBlocking<Unit> {
+        val id = workouts.startWorkout()
+        val dip = workouts.addExercise(id, exercise("Dip").id)
+        val setId = workouts.addSet(dip, reps = 10, weightKg = 0.0)
+
+        workouts.updateSet(WorkoutSet(id = setId, reps = 10, weightKg = 0.0, isCompleted = true))
+
+        val completed = loadWorkout(id).exercises.single().sets.single()
+        assertTrue(completed.isCompleted)
+        assertEquals(0.0, completed.weightKg, 0.0)
+    }
+
     // ---- Finishing and discarding ----
+
+    @Test
+    fun workoutWithNoSetsCannotBeFinished() = runBlocking<Unit> {
+        val id = workouts.startWorkout()
+
+        assertThrows(EmptyWorkoutException::class.java) {
+            runBlocking { workouts.finishWorkout(id) }
+        }
+        assertEquals(id, workouts.observeActiveWorkout().first()?.id)
+    }
 
     @Test
     fun workoutWithoutCompletedSetCantBeFinished() = runBlocking<Unit> {
@@ -225,6 +269,55 @@ class RoomWorkoutRepositoryTest {
             runBlocking { workouts.finishWorkout(id) }
         }
         assertEquals(id, workouts.observeActiveWorkout().first()?.id) // still in progress
+    }
+
+    @Test
+    fun finishRejectsInvalidCompletedSetEvenWhenAnotherValidSetExists() = runBlocking<Unit> {
+        val id = workouts.startWorkout()
+        val squat = workouts.addExercise(id, exercise("Squat").id)
+        val invalidSetId = workouts.addSet(squat, reps = 8, weightKg = 60.0)
+        val validSetId = workouts.addSet(squat, reps = 8, weightKg = 65.0)
+        workouts.updateSet(WorkoutSet(id = invalidSetId, reps = 8, weightKg = 60.0, isCompleted = true))
+        workouts.updateSet(WorkoutSet(id = validSetId, reps = 8, weightKg = 65.0, isCompleted = true))
+
+        // Simulate invalid legacy/corrupted data bypassing repository validation.
+        db.openHelper.writableDatabase.execSQL(
+            "UPDATE workout_sets SET weightKg = 0 WHERE id = ?",
+            arrayOf(invalidSetId),
+        )
+
+        assertThrows(InvalidCompletedWorkoutException::class.java) {
+            runBlocking { workouts.finishWorkout(id) }
+        }
+        assertEquals(id, workouts.observeActiveWorkout().first()?.id)
+    }
+
+    @Test
+    fun finishingAndSetEditCannotLeaveAFinishedWorkoutInvalid() = runBlocking<Unit> {
+        val id = workouts.startWorkout()
+        val squat = workouts.addExercise(id, exercise("Squat").id)
+        val setId = workouts.addSet(squat, reps = 8, weightKg = 60.0)
+        workouts.updateSet(WorkoutSet(id = setId, reps = 8, weightKg = 60.0, isCompleted = true))
+        val invalidEdit = WorkoutSet(id = setId, reps = 0, weightKg = 0.0, isCompleted = false)
+
+        val edit = async { runCatching { workouts.updateSet(invalidEdit) }.exceptionOrNull() }
+        val finish = async { runCatching { workouts.finishWorkout(id) }.exceptionOrNull() }
+        val editError = edit.await()
+        val finishError = finish.await()
+
+        val result = loadWorkout(id)
+        if (result.isFinished) {
+            assertTrue(editError is IllegalStateException)
+            assertNull(finishError)
+            assertTrue(result.exercises.single().sets.single().isCompleted)
+            assertTrue(result.exercises.single().sets.single().reps > 0)
+            assertTrue(result.exercises.single().sets.single().weightKg > 0.0)
+        } else {
+            assertNull(editError)
+            assertTrue(finishError is EmptyWorkoutException)
+            assertFalse(result.exercises.single().sets.single().isCompleted)
+            assertEquals(0, result.exercises.single().sets.single().reps)
+        }
     }
 
     @Test

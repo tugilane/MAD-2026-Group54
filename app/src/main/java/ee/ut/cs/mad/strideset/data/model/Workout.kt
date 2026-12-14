@@ -37,6 +37,17 @@ data class WorkoutSet(
     val isCompleted: Boolean = false,
 )
 
+fun WorkoutSet.isValidForCompletion(exerciseType: ExerciseType): Boolean =
+    reps > 0 && (exerciseType == ExerciseType.BODYWEIGHT || (weightKg.isFinite() && weightKg > 0))
+
+fun Workout.hasInvalidCompletedSets(): Boolean = exercises.any { exercise ->
+    exercise.sets.any { it.isCompleted && !it.isValidForCompletion(exercise.exercise.type) }
+}
+
+fun Workout.hasValidCompletedSet(): Boolean = exercises.any { exercise ->
+    exercise.sets.any { it.isCompleted && it.isValidForCompletion(exercise.exercise.type) }
+}
+
 /** The last finished result for one exercise: used for "Last: 8 × 80 kg" and progressive overload. */
 data class ExercisePerformance(
     val exerciseId: Long,

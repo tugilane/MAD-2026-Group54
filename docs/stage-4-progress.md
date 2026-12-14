@@ -70,6 +70,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | #49 | Workout + summary show/save kg when lb selected (wrong data saved) | major | Patrick | ✅ PR #50 |
 | #49b | "kg" label in workout/summary when lb selected | minor | Patrick | ✅ PR #50 |
 | #49c | Plan set popup accepted >2 decimals | minor | Patrick | ✅ PR #50 |
+| #42 | Invalid workout sets can be completed or finished | major | Kristo | 🟡 implementation on `feat/42-workout-set-validation`; PR created |
 | #51 | Calendar: no details popup for a day's workouts/runs; T5 fails (F2) | major | Patrick | ✅ PR #52 |
 | F1a / #53 | Home has no "Resume" for an active workout/run | major | Patrick | 🟡 pushed on `bugfix/53` (`8e4eaa2`), awaiting review/merge |
 | F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |

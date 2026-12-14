@@ -174,13 +174,11 @@ fun StrideSetApp(
                         onAddSet = { exerciseEntryId ->
                             coroutineScope.launch { onAddWorkoutSet(exerciseEntryId) }
                         },
-                        onSetChanged = { set -> coroutineScope.launch { onUpdateWorkoutSet(set) } },
+                        onSetChanged = onUpdateWorkoutSet,
                         onFinishWorkout = {
-                            coroutineScope.launch {
-                                onFinishWorkout(workout.id)?.let { finished ->
-                                    completedWorkout = finished
-                                    destination = AppDestination.WorkoutComplete
-                                }
+                            onFinishWorkout(workout.id)?.let { finished ->
+                                completedWorkout = finished
+                                destination = AppDestination.WorkoutComplete
                             }
                         },
                         onDiscardWorkout = {
