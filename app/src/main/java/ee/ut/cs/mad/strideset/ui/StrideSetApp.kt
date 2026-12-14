@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.tooling.preview.Preview
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.data.model.Exercise
+import ee.ut.cs.mad.strideset.data.model.ExercisePerformance
 import ee.ut.cs.mad.strideset.data.model.DistanceUnit
 import ee.ut.cs.mad.strideset.data.model.UnitSettings
 import ee.ut.cs.mad.strideset.data.model.WeightUnit
@@ -85,6 +86,8 @@ fun StrideSetApp(
     finishedRuns: (LocalDate, LocalDate) -> Flow<List<Run>> = { _, _ -> emptyFlow() },
     /** The unfinished run, or null. Home shows "Resume run" while there is one. */
     activeRunFlow: Flow<Run?> = emptyFlow(),
+    /** Last time's completed sets for one exercise (by exercise id), or null if never done. Shown as "Last: …". */
+    loadLastPerformance: suspend (Long) -> ExercisePerformance? = { null },
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.Home) }
 
@@ -164,8 +167,25 @@ fun StrideSetApp(
                 if (workout == null) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
                 } else {
+                    // Last time's result for each exercise in this workout. The ids are the key, so adding an
+                    // exercise mid-workout loads its result too.
+                    val exerciseIds = workout.exercises.map { it.exercise.id }
+                    var lastPerformance by remember(workout.id) {
+                        mutableStateOf<Map<Long, ExercisePerformance>>(emptyMap())
+                    }
+                    LaunchedEffect(workout.id, exerciseIds) {
+                        val loaded = mutableMapOf<Long, ExercisePerformance>()
+                        for (exerciseId in exerciseIds) {
+                            val performance = loadLastPerformance(exerciseId)
+                            if (performance != null) {
+                                loaded[exerciseId] = performance
+                            }
+                        }
+                        lastPerformance = loaded
+                    }
                     WorkoutScreen(
                         workout = workout,
+                        lastPerformance = lastPerformance,
                         weightUnit = settings.weightUnit,
                         exercises = availableExercises.collectAsState(initial = emptyList()).value,
                         onAddExercise = { exercise ->

@@ -143,6 +143,15 @@ class MainActivity : ComponentActivity() {
                     finishedWorkouts = { start, end -> workoutRepository.observeFinishedWorkouts(start, end) },
                     finishedRuns = { start, end -> container.runRepository.observeFinishedRuns(start, end) },
                     activeRunFlow = activeRun,
+                    loadLastPerformance = { exerciseId ->
+                        try {
+                            workoutRepository.getLastPerformance(exerciseId)
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            // "Last:" is extra information: if it can't be loaded, the workout shows without it.
+                            null
+                        }
+                    },
                     openRunRequest = openRunRequest,
                     runContent = { back ->
                         RunRoute(
