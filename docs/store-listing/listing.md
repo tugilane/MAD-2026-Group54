@@ -10,6 +10,8 @@ Draft for Google Play. StrideSet is a course project and is not published.
 | Requires | Android 8.0 or newer |
 | Contact | oliver.piir@ut.ee |
 | Icon | [`icon-512.png`](icon-512.png) |
+| Privacy policy | [`privacy-policy.md`](privacy-policy.md) |
+| Terms of service | [`terms-of-service.md`](terms-of-service.md) |
 
 ## Short description
 

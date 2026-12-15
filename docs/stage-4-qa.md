@@ -125,6 +125,6 @@ Copy this for each security or privacy-related check:
 
 These are separate user-facing documents; record their status and links here.
 
-- **Android backup decision:** [pending / decision and date]
-- **Privacy policy:** [not started / draft / reviewed] — [document link]
-- **Terms of service:** [not started / draft / reviewed] — [document link]
+- **Android backup decision:** keep it on (`allowBackup="true"`), decided 2026-12-15; explained in the privacy policy
+- **Privacy policy:** draft — [`privacy-policy.md`](store-listing/privacy-policy.md)
+- **Terms of service:** draft — [`terms-of-service.md`](store-listing/terms-of-service.md)
