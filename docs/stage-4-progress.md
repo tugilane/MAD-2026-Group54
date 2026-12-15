@@ -59,7 +59,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68). Next: open bugs below |
 | 7 | Analytics/crash reporting or privacy-conscious alternative | ⬜ | Plan: document "no SDK by design" (offline, no `INTERNET` permission) |
 | 8 | Release-candidate APK/AAB | 🟡 | Staging/release builds merged (PR #46): debug-key signed, R8 on. **No tag/GitHub Release/APK shared yet (F6).** Next: tag `v1.0.0-rc1`, GitHub Release with release + staging APK |
-| 9 | Draft store listing (description, icon, screenshots, contact) | 🟡 | Owner: Oliver. App icon done (PR #70), 512×512 version in `docs/store-listing/`. Next: emulator screenshots, description and contact |
+| 9 | Draft store listing (description, icon, screenshots, contact) | 🟡 | Owner: Oliver. App icon done (PR #70), 512×512 version in `docs/store-listing/`. Screenshots in [`docs/store-listing/screenshots`](store-listing/screenshots). Next: description and contact |
 | 10 | Privacy policy + terms matching data practices | ⬜ | Depends on #4 backup decision |
 | 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
 | 12 | CI quality gate (F5) | ⬜ | `ci.yml` runs only `assembleDebug`. Next: add `testDebugUnitTest lintDebug`, make the check required on `main` (repo admin) |
@@ -105,6 +105,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-15 · Layouts fixed for small screens and large font/display sizes, text contrast raised (#35, PR #68)
 - 2026-12-15 · Full device test run passed on Pixel 8 emulator (Android 17), on the #35 branch (PR #68)
 - 2026-12-15 · Template launcher icon replaced with the StrideSet icon (PR #70)
+- 2026-12-15 · Five store listing screenshots taken on the Pixel 8 emulator with sample data
 
 ## Notes for the report
 
