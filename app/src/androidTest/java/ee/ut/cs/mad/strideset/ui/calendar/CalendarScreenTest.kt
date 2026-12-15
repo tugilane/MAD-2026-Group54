@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -29,8 +30,8 @@ class CalendarScreenTest {
 
     // Two activities on the same day, so tapping the second one proves each row reports its own activity.
     private val activities = listOf(
-        CalendarActivity(day, "Legs", "45 min · 4 exercises", isRun = false, id = 1),
-        CalendarActivity(day, "Run", "5.00 km · 25:00", isRun = true, id = 7),
+        CalendarActivity(day, "Legs", "45 min · 4 exercises", isRun = false, id = 1, startedAt = Instant.parse("2026-10-18T09:00:00Z")),
+        CalendarActivity(day, "Run", "5.00 km · 25:00", isRun = true, id = 7, startedAt = Instant.parse("2026-10-18T10:00:00Z")),
     )
 
     /** Shows the calendar on October 2026 with [day] selected. */
@@ -78,5 +79,42 @@ class CalendarScreenTest {
 
         // 48 dp is the smallest area that can be tapped reliably (Dimens.minTouchTarget).
         compose.onNodeWithText("Legs").assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun sameDayRowsAreOrderedByStartTimeAcrossWorkoutsAndRuns() {
+        compose.setContent {
+            StrideSetTheme {
+                CalendarScreen(
+                    shownMonth = YearMonth.of(2026, 10),
+                    onMonthChange = {},
+                    activities = listOf(
+                        CalendarActivity(
+                            day,
+                            "Later workout",
+                            "45 min · 4 exercises",
+                            isRun = false,
+                            id = 1,
+                            startedAt = Instant.parse("2026-10-18T10:00:00Z"),
+                        ),
+                        CalendarActivity(
+                            day,
+                            "Earlier run",
+                            "5.00 km · 25:00",
+                            isRun = true,
+                            id = 7,
+                            startedAt = Instant.parse("2026-10-18T09:00:00Z"),
+                        ),
+                    ),
+                    onActivityClick = {},
+                    today = day,
+                )
+            }
+        }
+
+        val runTop = compose.onNodeWithText("Earlier run").fetchSemanticsNode().boundsInRoot.top
+        val workoutTop = compose.onNodeWithText("Later workout").fetchSemanticsNode().boundsInRoot.top
+
+        assertTrue("Earlier activity should appear above the later one", runTop < workoutTop)
     }
 }

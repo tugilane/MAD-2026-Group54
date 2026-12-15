@@ -19,6 +19,7 @@ import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.ui.components.ScreenLayout
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -114,13 +115,13 @@ private fun dayToSelectIn(month: YearMonth, today: LocalDate): LocalDate {
 
 /** Fake activities */
 private val calendarPreviewActivities = listOf(
-    CalendarActivity(LocalDate.of(2026, 10, 8), "Upper body", "38 min · 5 exercises", isRun = false, id = 1),
-    CalendarActivity(LocalDate.of(2026, 10, 12), "Easy run", "4.10 km · 25:12", isRun = true, id = 1),
-    CalendarActivity(LocalDate.of(2026, 10, 15), "Legs", "45 min · 4 exercises", isRun = false, id = 2),
-    CalendarActivity(LocalDate.of(2026, 10, 18), "Full body workout", "42 min · 4 exercises", isRun = false, id = 3),
-    CalendarActivity(LocalDate.of(2026, 10, 18), "Easy run", "5.24 km · 32:46", isRun = true, id = 2),
-    CalendarActivity(LocalDate.of(2026, 10, 22), "Upper body", "40 min · 5 exercises", isRun = false, id = 4),
-    CalendarActivity(LocalDate.of(2026, 10, 26), "Long run", "10.02 km · 58:40", isRun = true, id = 3),
+    CalendarActivity(LocalDate.of(2026, 10, 8), "Upper body", "38 min · 5 exercises", isRun = false, id = 1, startedAt = Instant.parse("2026-10-08T09:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 12), "Easy run", "4.10 km · 25:12", isRun = true, id = 1, startedAt = Instant.parse("2026-10-12T09:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 15), "Legs", "45 min · 4 exercises", isRun = false, id = 2, startedAt = Instant.parse("2026-10-15T09:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 18), "Full body workout", "42 min · 4 exercises", isRun = false, id = 3, startedAt = Instant.parse("2026-10-18T09:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 18), "Easy run", "5.24 km · 32:46", isRun = true, id = 2, startedAt = Instant.parse("2026-10-18T10:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 22), "Upper body", "40 min · 5 exercises", isRun = false, id = 4, startedAt = Instant.parse("2026-10-22T09:00:00Z")),
+    CalendarActivity(LocalDate.of(2026, 10, 26), "Long run", "10.02 km · 58:40", isRun = true, id = 3, startedAt = Instant.parse("2026-10-26T09:00:00Z")),
 )
 
 @Preview(showBackground = true, heightDp = 800)

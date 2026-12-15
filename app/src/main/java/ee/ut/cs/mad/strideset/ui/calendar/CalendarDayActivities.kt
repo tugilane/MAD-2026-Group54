@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
+import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -37,6 +38,7 @@ data class CalendarActivity(
     // The workout's or run's database id, used to open its details. Workouts and runs are stored in separate
     // tables, so the same number can be both a workout and a run: always use it together with [isRun].
     val id: Long,
+    val startedAt: Instant,
 )
 
 /** A day as the calendar shows it, e.g. "Sunday, October 18". Used by the day header and the details popups. */
@@ -158,7 +160,7 @@ fun DayActivities(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            for (activity in activities) {
+            for (activity in activities.sortedBy { it.startedAt }) {
                 ActivityRow(activity = activity, onClick = { onActivityClick(activity) })
             }
         }
@@ -167,8 +169,22 @@ fun DayActivities(
 
 private val previewDate = LocalDate.of(2026, 10, 18)
 private val previewActivities = listOf(
-    CalendarActivity(previewDate, "Full body workout", "42 min · 4 exercises", isRun = false, id = 1),
-    CalendarActivity(previewDate, "Easy run", "5.24 km · 32:46", isRun = true, id = 1),
+    CalendarActivity(
+        previewDate,
+        "Full body workout",
+        "42 min · 4 exercises",
+        isRun = false,
+        id = 1,
+        startedAt = Instant.parse("2026-10-18T09:00:00Z"),
+    ),
+    CalendarActivity(
+        previewDate,
+        "Easy run",
+        "5.24 km · 32:46",
+        isRun = true,
+        id = 1,
+        startedAt = Instant.parse("2026-10-18T10:00:00Z"),
+    ),
 )
 
 @Preview(showBackground = true)
