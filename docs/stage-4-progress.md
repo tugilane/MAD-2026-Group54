@@ -57,10 +57,10 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 4 | Security, permissions, auth, sensitive data | 🟡 | Auth ➖ (no accounts). T8 passed; team decision on Android Auto Backup (`allowBackup="true"`) remains. See [QA results](stage-4-qa.md). |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68). Next: open bugs below |
-| 7 | Analytics/crash reporting or privacy-conscious alternative | ⬜ | Plan: document "no SDK by design" (offline, no `INTERNET` permission) |
+| 7 | Analytics/crash reporting or privacy-conscious alternative | ✅ | No SDK by design: the app is offline and has no `INTERNET` permission. Crashes and bugs are reported by testers as GitHub issues. Users are told in the [privacy policy](store-listing/privacy-policy.md) |
 | 8 | Release-candidate APK/AAB | 🟡 | Staging/release builds merged (PR #46): debug-key signed, R8 on. **No tag/GitHub Release/APK shared yet (F6).** Next: tag `v1.0.0-rc1`, GitHub Release with release + staging APK |
 | 9 | Draft store listing (description, icon, screenshots, contact) | ✅ | Owner: Oliver. Description, contact, icon (PR #70) and screenshots (PR #71): [`listing.md`](store-listing/listing.md) |
-| 10 | Privacy policy + terms matching data practices | ⬜ | Depends on #4 backup decision |
+| 10 | Privacy policy + terms matching data practices | ✅ | Owner: Oliver. [Privacy policy](store-listing/privacy-policy.md) and [terms](store-listing/terms-of-service.md), checked against the code; Android backup stays on and is explained |
 | 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
 | 12 | CI quality gate (F5) | ⬜ | `ci.yml` runs only `assembleDebug`. Next: add `testDebugUnitTest lintDebug`, make the check required on `main` (repo admin) |
 
@@ -107,6 +107,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-15 · Template launcher icon replaced with the StrideSet icon (PR #70)
 - 2026-12-15 · Five store listing screenshots taken on the Pixel 8 emulator with sample data (PR #71)
 - 2026-12-15 · Draft store listing written: description, contact and screenshot captions
+- 2026-12-15 · Privacy policy and terms of service written; no-analytics decision documented
 
 ## Notes for the report
 
@@ -115,6 +116,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - Decision: R8 on for release; device tests only cover staging, so R8 is verified by manual RC testing.
 - Finding: unit bugs came from screens using `weightKg` directly instead of `WeightUnit.toLb/toKg`.
 - Decision (2026-12-15): secondary text colour is #6F6B66 instead of Figma's #78746F, for WCAG AA contrast on cards.
+- Decision (2026-12-15): Android Auto Backup stays on (`allowBackup="true"`), so users can restore their history on a new phone.
 - Finding: Battery Saver delays GPS on Samsung → flaky run test, fixed by waiting for GPS.
 - Feedback F1–F6: list what was fixed; correct Stage 3 claims that didn't match the code (run Retry in §8 unless
   F4b is fixed; "changing the unit converts all data" is true since PR #50).
