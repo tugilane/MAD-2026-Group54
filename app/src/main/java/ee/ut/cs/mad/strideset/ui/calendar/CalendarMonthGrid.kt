@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.ui.components.RoundIconButton
@@ -83,7 +84,7 @@ fun WeekDayLabels(
                 Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
-                color = InactiveColor
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
     }
 }
@@ -130,7 +131,10 @@ fun DayCell(
             Text(
                 text = date.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodySmall,
-                color = textColor
+                color = textColor,
+                // Keep both digits on one line when the system font is large.
+                softWrap = false,
+                overflow = TextOverflow.Visible
             )
         }
         Spacer(Modifier.height(Dimens.spacingXSmall))
