@@ -38,7 +38,6 @@ import ee.ut.cs.mad.strideset.ui.StrideSetScaffold
 import ee.ut.cs.mad.strideset.ui.components.PrimaryButton
 import ee.ut.cs.mad.strideset.ui.components.SecondaryButton
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
-import ee.ut.cs.mad.strideset.ui.theme.InactiveColor
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -132,13 +131,13 @@ fun HomeBottomBar(
                             painter = painterResource(tab.icon),
                             contentDescription = null,
                             modifier = Modifier.size(Dimens.bottomBarIconSize),
-                            tint = if (selected) MaterialTheme.colorScheme.primary else InactiveColor
+                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = stringResource(tab.label),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) MaterialTheme.colorScheme.primary else InactiveColor
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
