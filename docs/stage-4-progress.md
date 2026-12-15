@@ -62,7 +62,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 9 | Draft store listing (description, icon, screenshots, contact) | ✅ | Owner: Oliver. Description, contact, icon (PR #70) and screenshots (PR #71): [`listing.md`](store-listing/listing.md) |
 | 10 | Privacy policy + terms matching data practices | ✅ | Owner: Oliver. [Privacy policy](store-listing/privacy-policy.md) and [terms](store-listing/terms-of-service.md), checked against the code; Android backup stays on and is explained |
 | 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
-| 12 | CI quality gate (F5) | 🟡 | `ci.yml` builds the app and runs unit tests and lint on every PR. Next: make the "Build, test and lint" check required on `main` (repo admin) |
+| 12 | CI quality gate (F5) | ✅ | `ci.yml` builds the app and runs unit tests and lint on every PR. |
 
 ## Bug log
 
