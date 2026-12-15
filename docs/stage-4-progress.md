@@ -24,17 +24,17 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 
 | T | Scenario | Pass when | AC | Last result |
 |---|---|---|---|---|
-| T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ⬜ |
-| T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | ⬜ |
-| T3 | After T2, start "Push day" again | Previous result ("Last: 8 × 60 kg") shown per set; edited value saved | AC4 | ⬜ |
-| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | ⬜ |
-| T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ⬜ retest after PR #52 |
-| T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ⬜ |
-| T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ⬜ |
-| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ⬜ |
-| T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ⬜ |
-| T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ⬜ |
-| T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ⬜ |
+| T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ✅ 2026-12-15, Marten, physical Pixel 8, release `c5b6e50`; QA notes recorded |
+| T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | 🟡 2026-12-15, Marten, physical Pixel 8; data persisted, but a one-time bug appeared- finish spinner lasted 8 minutes and summary was blocked (QA document, PX1) |
+| T3 | After T2, start "Push day" again | Previous result ("Last: 8 × 60 kg") shown per set; edited value saved | AC4 | ✅ 2026-12-15, Marten, physical Pixel 8; previous-results flow reported working (QA03) |
+| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | 🟡 in progress; outdoor testing pending; indoor no-fix observation recorded separately (QA12) |
+| T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ✅ 2026-12-15, Marten; tested Calendar flow worked, indoor run displayed 0.00 km. Retest with an outdoor run (QA14) |
+| T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ✅ 2026-12-15, Marten; flow reported working (QA04) |
+| T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ✅ 2026-12-15, Marten, physical Pixel 8; invalid-input flow worked (QA07) |
+| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | 🟡 in progress; outdoor testing pending (QA16) |
+| T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ✅ 2026-12-15, Marten, physical Pixel 8; interruption/Resume/Discard flow worked (QA06); earlier QA11 remains separate |
+| T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ✅ 2026-12-15, Marten; no-history flow reported working (QA03) |
+| T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | 🟡 responsiveness felt consistent except QA finding PX1; no timings recorded (QA document), so target not measured |
 
 ## Stage 3 feedback → status
 
