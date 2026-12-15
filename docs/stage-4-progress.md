@@ -5,12 +5,12 @@ Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not 
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
 Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
-_Last updated: 2026-12-14 · `main` at `0d720d4`_
+_Last updated: 2026-12-15 · `main` at `bd9bf8c`_
 
 ## Implemented so far
 
 - **Plans:** create and edit plans with per-set reps/weight; custom exercises in the exercise picker.
-- **Gym workout:** start from a plan or empty, log/edit sets, add exercises, finish → summary, discard; "Last: 8 × 60 kg" per set from the previous workout (#56, not merged yet; weight suggestion descoped); invalid sets can't be completed (PR #55); saved as you go (survives app kill).
+- **Gym workout:** start from a plan or empty, log/edit sets, add exercises, finish → summary, discard; "Last: 8 × 60 kg" per set from the previous workout (PR #58; weight suggestion descoped); invalid sets can't be completed (PR #55); saved as you go (survives app kill).
 - **Run:** GPS tracking with time/distance/pace, pause/resume/finish/discard, foreground service, recovery after the app is killed.
 - **Home:** Start workout / Start run; "Resume workout" / "Resume run" while one is in progress (PR #54).
 - **Calendar:** month grid with workout/run markers; day list; details popup for each activity (PR #52).
@@ -56,10 +56,10 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; T11 timings completed. See [QA results](stage-4-qa.md). |
 | 4 | Security, permissions, auth, sensitive data | 🟡 | Auth ➖ (no accounts). T8 passed; team decision on Android Auto Backup (`allowBackup="true"`) remains. See [QA results](stage-4-qa.md). |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
-| 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55). Next: open bugs below |
+| 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68). Next: open bugs below |
 | 7 | Analytics/crash reporting or privacy-conscious alternative | ⬜ | Plan: document "no SDK by design" (offline, no `INTERNET` permission) |
 | 8 | Release-candidate APK/AAB | 🟡 | Staging/release builds merged (PR #46): debug-key signed, R8 on. **No tag/GitHub Release/APK shared yet (F6).** Next: tag `v1.0.0-rc1`, GitHub Release with release + staging APK |
-| 9 | Draft store listing (description, icon, screenshots, contact) | ⬜ | |
+| 9 | Draft store listing (description, icon, screenshots, contact) | ⬜ | Owner: Oliver. Next: replace template app icon, then description, contact and emulator screenshots |
 | 10 | Privacy policy + terms matching data practices | ⬜ | Depends on #4 backup decision |
 | 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
 | 12 | CI quality gate (F5) | ⬜ | `ci.yml` runs only `assembleDebug`. Next: add `testDebugUnitTest lintDebug`, make the check required on `main` (repo admin) |
@@ -81,11 +81,16 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F4a | Calendar: DB read error shows nothing, no message or Retry (E9) | minor | – | ⬜ |
 | F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
 | F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
-| #65 | Calendar: same-day rows not sorted by time | cosmetic | Kristo | 🟡 implemented on `fix/65-calendar-sorting`, PR pending |
-| #61 | Resume workout → Discard lands on Choose workout, not Home | cosmetic | Kristo | 🟡 implementation on `fix/61-resume-discard-home` |
+| #65 | Calendar: same-day rows not sorted by time | cosmetic | Kristo | ✅ PR #67 |
+| #61 | Resume workout → Discard lands on Choose workout, not Home | cosmetic | Kristo | ✅ PR #62 |
 | – | `DataStoreSettingsRepositoryTest` fails on Windows (".tmp rename") | minor | – | ⬜ |
 | – | Flaky device tests: `RunFlowTest.backOffersAnExplicitBackgroundExit`, `RunTrackingServiceTest.stoppingTheServiceClosesItsLocationSubscription` | minor | – | ⬜ |
 | – | Unused `kotlinx-serialization` dependency | cosmetic | – | ⬜ |
+| #35a | Workout set row unreadable on small screens/max display size; numbers not centred | major | Oliver | ✅ PR #68 |
+| #35b | Plan set popup: labels wrap mid-word and weights are cut off at max font size | major | Oliver | ✅ PR #68 |
+| #35c | Calendar at max font size: days 20/30 lose a digit, activity count wraps | minor | Oliver | ✅ PR #68 |
+| #35d | Low contrast on unselected tabs, weekday letters and secondary text | minor | Oliver | ✅ PR #68 |
+| – | Finishing a workout can occasionally leave an endless loading spinner | major | – | ⬜ |
 
 ## Done log
 
@@ -97,6 +102,8 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-13 · Home shows "Resume workout"/"Resume run" for an active session; workout "Keep in background" → Home; tracker moved to `docs/` (#53, PR #54)
 - 2026-12-14 · Invalid sets can't be completed; finishing needs a valid set (#42, PR #55)
 - 2026-12-14 · Workout screen shows "Last: reps × weight" from the previous workout (#56)
+- 2026-12-15 · Layouts fixed for small screens and large font/display sizes, text contrast raised (#35, PR #68)
+- 2026-12-15 · Full device test run passed on Pixel 8 emulator (Android 17), on the #35 branch (PR #68)
 
 ## Notes for the report
 
@@ -104,6 +111,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - Decision (2026-12-14): progressive-overload weight suggestion (AC4 rule) descoped; only the last result is shown.
 - Decision: R8 on for release; device tests only cover staging, so R8 is verified by manual RC testing.
 - Finding: unit bugs came from screens using `weightKg` directly instead of `WeightUnit.toLb/toKg`.
+- Decision (2026-12-15): secondary text colour is #6F6B66 instead of Figma's #78746F, for WCAG AA contrast on cards.
 - Finding: Battery Saver delays GPS on Samsung → flaky run test, fixed by waiting for GPS.
 - Feedback F1–F6: list what was fixed; correct Stage 3 claims that didn't match the code (run Retry in §8 unless
   F4b is fixed; "changing the unit converts all data" is true since PR #50).
