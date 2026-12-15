@@ -140,6 +140,14 @@ class MainActivity : ComponentActivity() {
                             null
                         }
                     },
+                    loadWorkout = { workoutId ->
+                        try {
+                            workoutRepository.observeWorkout(workoutId).first()
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            null
+                        }
+                    },
                     finishedWorkouts = { start, end -> workoutRepository.observeFinishedWorkouts(start, end) },
                     finishedRuns = { start, end -> container.runRepository.observeFinishedRuns(start, end) },
                     activeRunFlow = activeRun,

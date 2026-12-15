@@ -76,6 +76,8 @@ fun StrideSetApp(
     onAddWorkoutExercise: suspend (Long, Exercise) -> Boolean,
     onAddWorkoutSet: suspend (Long) -> Unit,
     onFinishWorkout: suspend (Long) -> Workout?,
+    /** Loads a finished workout by id, or null if that fails. Reopens the summary after e.g. a rotation. */
+    loadWorkout: suspend (Long) -> Workout? = { null },
     onDistanceUnitSelected: (DistanceUnit) -> Unit,
     onWeightUnitSelected: (WeightUnit) -> Unit,
     openRunRequest: Int = 0,
@@ -93,6 +95,8 @@ fun StrideSetApp(
 
     var selectedPlanId by rememberSaveable { mutableStateOf<Long?>(null) }
     var completedWorkout by remember { mutableStateOf<Workout?>(null) }
+    // Only the id survives the screen being recreated; the workout is then loaded again.
+    var completedWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val activeWorkout by activeWorkoutFlow.collectAsState(initial = null)
     val activeRun by activeRunFlow.collectAsState(initial = null)
@@ -196,10 +200,15 @@ fun StrideSetApp(
                         },
                         onSetChanged = onUpdateWorkoutSet,
                         onFinishWorkout = {
-                            onFinishWorkout(workout.id)?.let { finished ->
-                                completedWorkout = finished
-                                destination = AppDestination.WorkoutComplete
-                            }
+                            // Saving makes activeWorkout null, which removes WorkoutScreen and cancels its
+                            // coroutines. Finish in this scope instead, so the summary always opens.
+                            coroutineScope.launch {
+                                onFinishWorkout(workout.id)?.let { finished ->
+                                    completedWorkout = finished
+                                    completedWorkoutId = finished.id
+                                    destination = AppDestination.WorkoutComplete
+                                }
+                            }.join()
                         },
                         onDiscardWorkout = {
                             coroutineScope.launch {
@@ -214,7 +223,15 @@ fun StrideSetApp(
                     )
                 }
             } else if (destination == AppDestination.WorkoutComplete) {
-                completedWorkout?.let { workout ->
+                val workout = completedWorkout
+                if (workout == null) {
+                    // Android recreated the screen (e.g. on rotation): load the saved workout again. If that
+                    // fails, go Home instead of loading forever.
+                    LaunchedEffect(Unit) {
+                        completedWorkout = completedWorkoutId?.let { loadWorkout(it) }
+                        if (completedWorkout == null) destination = AppDestination.Home
+                    }
+                } else {
                     WorkoutCompleteScreen(
                         workout = workout,
                         weightUnit = settings.weightUnit,
@@ -224,7 +241,7 @@ fun StrideSetApp(
                             destination = AppDestination.Home
                         },
                     )
-                } ?: CircularProgressIndicator(Modifier.align(Alignment.Center))
+                }
             } else if (destination == AppDestination.PlanEditor) {
                 val exercises by availableExercises.collectAsState(initial = emptyList())
                 val planId = selectedPlanId
