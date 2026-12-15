@@ -77,7 +77,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F1a / #53 | Home has no "Resume" for an active workout/run | major | Patrick | ✅ PR #54 |
 | F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |
 | – | Run start fails silently if GPS not ready (`RunRoute` swallows error) | major | – | ⬜ |
-| #56 | Workouts don't show last performance ("Last:" UI + query existed, not connected) | major | Patrick | 🟡 built on `56-workouts-dont-display-last-performance`, needs PR |
+| #56 | Workouts don't show last performance ("Last:" UI + query existed, not connected) | major | Patrick | ✅ PR #58 |
 | F4a | Calendar: DB read error shows nothing, no message or Retry (E9) | minor | – | ⬜ |
 | F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
 | F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
@@ -90,7 +90,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | #35b | Plan set popup: labels wrap mid-word and weights are cut off at max font size | major | Oliver | ✅ PR #68 |
 | #35c | Calendar at max font size: days 20/30 lose a digit, activity count wraps | minor | Oliver | ✅ PR #68 |
 | #35d | Low contrast on unselected tabs, weekday letters and secondary text | minor | Oliver | ✅ PR #68 |
-| – | Finishing a workout can occasionally leave an endless loading spinner | major | – | ⬜ |
+| – | Finishing a workout can occasionally leave an endless loading spinner (also when rotating on the summary) | major | Oliver | 🟡 fixed on `fix/finish-workout-spinner`, needs PR |
 
 ## Done log
 
@@ -104,6 +104,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-14 · Workout screen shows "Last: reps × weight" from the previous workout (#56)
 - 2026-12-15 · Layouts fixed for small screens and large font/display sizes, text contrast raised (#35, PR #68)
 - 2026-12-15 · Full device test run passed on Pixel 8 emulator (Android 17), on the #35 branch (PR #68)
+- 2026-12-15 · Finishing a workout always opens the summary; rotating on the summary keeps it open instead of loading forever; regression tests in `FinishWorkoutTest`
 - 2026-12-15 · Template launcher icon replaced with the StrideSet icon (PR #70)
 - 2026-12-15 · Five store listing screenshots taken on the Pixel 8 emulator with sample data (PR #71)
 - 2026-12-15 · Draft store listing written: description, contact and screenshot captions
