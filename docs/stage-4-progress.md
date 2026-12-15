@@ -5,7 +5,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not 
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
 Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
-_Last updated: 2026-12-15 · `main` at `bd9bf8c`_
+_Last updated: 2026-12-15 · `main` at `6effab6`_
 
 ## Implemented so far
 
@@ -27,11 +27,11 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ✅ 2026-12-15, physical Pixel 8 release; plan-creation flow worked (QA01) |
 | T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | 🟡 2026-12-15, physical Pixel 8 release; data persisted, but a one-time bug appeared- finish spinner lasted 8 minutes and summary was blocked (QA02, PX1) |
 | T3 | After T2, start "Push day" again | Previous result ("Last: 8 × 60 kg") shown per set; edited value saved | AC4 | ✅ 2026-12-15, physical Pixel 8 release; previous-results flow reported working (QA03) |
-| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | 🟡 Physical Pixel 8 release: in progress; outdoor testing pending (QA15); indoor no-fix observation recorded separately (QA12) |
+| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | ✅ 2026-12-15, physical Pixel 8 release; outdoor run saved and shown in Calendar (QA15); indoor no-fix observation recorded separately (QA12) |
 | T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ✅ 2026-12-15, physical Pixel 8 release; tested Calendar flow worked, indoor run displayed 0.00 km. Retest with an outdoor run (QA14) |
 | T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ✅ 2026-12-15, physical Pixel 8 release; flow reported working (QA04) |
 | T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ✅ 2026-12-15, physical Pixel 8 release; invalid-input flow worked (QA07) |
-| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ✅ Emulator staging: denied permission explained with Open settings available. 🟡 Physical Pixel 8 release: in progress (QA16). See [QA results](stage-4-qa.md). |
+| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ✅ Emulator staging: denied permission explained with Open settings available. ✅ Physical Pixel 8 release: warning shown, run worked after allowing location (QA16). See [QA results](stage-4-qa.md). |
 | T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ✅ 2026-12-15, physical Pixel 8 release; interruption/Resume/Discard flow worked (QA06); earlier QA11 remains separate |
 | T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ✅ 2026-12-15, physical Pixel 8 release; no-history flow reported working (QA03) |
 | T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ✅ Emulator staging: four actions measured at approximately 0.30–0.50 s. 🟡 Physical Pixel 8 release: no timings recorded; responsiveness felt consistent except the one-time 8-minute loading state (QA02, PX1). See [QA results](stage-4-qa.md). |
@@ -44,7 +44,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F2 | Finished Calendar sessions can't be opened | ✅ fixed | #51, PR #52 |
 | F3 | Workout screen shows/saves kg when lb selected | ✅ fixed | #49, PR #50 |
 | F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | ⬜ open | Bug log F4a, F4b |
-| F5 | CI runs no tests/lint and isn't a required check; only the run flow has a ViewModel | ⬜ open | Activity 12, bug log F5c |
+| F5 | CI runs no tests/lint and isn't a required check; only the run flow has a ViewModel | 🟡 CI runs tests + lint; rest open | Activity 12, bug log F5c |
 | F6 | No staging APK or release | ⬜ open | Activity 8 |
 
 ## Key activities
@@ -54,7 +54,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 1 | Test all features and user flows | 🟡 | Unit bugs found by hand (#47, #49). Next: full T1–T11 pass on `rc1` |
 | 2 | Multiple devices, screen sizes, OS versions | ⬜ | Only Samsung SM-A546B (Android 17) + API 37 emulator. Next: small screen + API 26/29 emulator |
 | 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; T11 emulator timings completed. Physical Pixel 8 release: timings not measured; one-time finish spinner recorded (QA02, PX1). See [QA results](stage-4-qa.md). |
-| 4 | Security, permissions, auth, sensitive data | 🟡 | Auth ➖ (no accounts). T8 passed on emulator staging; physical Pixel 8 release check remains in progress (QA16). Team decision on Android Auto Backup (`allowBackup="true"`) remains. See [QA results](stage-4-qa.md). |
+| 4 | Security, permissions, auth, sensitive data | ✅ | Auth ➖ (no accounts). T8 passed on emulator staging and physical Pixel 8 release (QA16). Android Auto Backup stays on (decided 2026-12-15) and is explained in the [privacy policy](store-listing/privacy-policy.md). See [QA results](stage-4-qa.md). |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68). Next: open bugs below |
 | 7 | Analytics/crash reporting or privacy-conscious alternative | ✅ | No SDK by design: the app is offline and has no `INTERNET` permission. Crashes and bugs are reported by testers as GitHub issues. Users are told in the [privacy policy](store-listing/privacy-policy.md) |
@@ -62,7 +62,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | 9 | Draft store listing (description, icon, screenshots, contact) | ✅ | Owner: Oliver. Description, contact, icon (PR #70) and screenshots (PR #71): [`listing.md`](store-listing/listing.md) |
 | 10 | Privacy policy + terms matching data practices | ✅ | Owner: Oliver. [Privacy policy](store-listing/privacy-policy.md) and [terms](store-listing/terms-of-service.md), checked against the code; Android backup stays on and is explained |
 | 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
-| 12 | CI quality gate (F5) | ⬜ | `ci.yml` runs only `assembleDebug`. Next: add `testDebugUnitTest lintDebug`, make the check required on `main` (repo admin) |
+| 12 | CI quality gate (F5) | 🟡 | `ci.yml` builds the app and runs unit tests and lint on every PR. Next: make the "Build, test and lint" check required on `main` (repo admin) |
 
 ## Bug log
 
@@ -90,7 +90,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | #35b | Plan set popup: labels wrap mid-word and weights are cut off at max font size | major | Oliver | ✅ PR #68 |
 | #35c | Calendar at max font size: days 20/30 lose a digit, activity count wraps | minor | Oliver | ✅ PR #68 |
 | #35d | Low contrast on unselected tabs, weekday letters and secondary text | minor | Oliver | ✅ PR #68 |
-| – | Finishing a workout can occasionally leave an endless loading spinner (also when rotating on the summary) | major | Oliver | 🟡 fixed on `fix/finish-workout-spinner`, needs PR |
+| – | Finishing a workout can occasionally leave an endless loading spinner (also when rotating on the summary) | major | Oliver | ✅ PR #73 |
 
 ## Done log
 
@@ -104,11 +104,12 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-14 · Workout screen shows "Last: reps × weight" from the previous workout (#56)
 - 2026-12-15 · Layouts fixed for small screens and large font/display sizes, text contrast raised (#35, PR #68)
 - 2026-12-15 · Full device test run passed on Pixel 8 emulator (Android 17), on the #35 branch (PR #68)
-- 2026-12-15 · Finishing a workout always opens the summary; rotating on the summary keeps it open instead of loading forever; regression tests in `FinishWorkoutTest`
+- 2026-12-15 · Finishing a workout always opens the summary; rotating on the summary keeps it open instead of loading forever; regression tests in `FinishWorkoutTest` (PR #73)
 - 2026-12-15 · Template launcher icon replaced with the StrideSet icon (PR #70)
 - 2026-12-15 · Five store listing screenshots taken on the Pixel 8 emulator with sample data (PR #71)
 - 2026-12-15 · Draft store listing written: description, contact and screenshot captions
-- 2026-12-15 · Privacy policy and terms of service written; no-analytics decision documented
+- 2026-12-15 · Privacy policy and terms of service written; no-analytics decision documented (PR #74)
+- 2026-12-15 · CI runs unit tests and lint on every PR, not only the build (F5)
 
 ## Notes for the report
 

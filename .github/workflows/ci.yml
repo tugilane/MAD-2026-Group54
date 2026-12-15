@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build, test and lint
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -33,5 +33,5 @@ jobs:
           fi
 
       # The Gradle wrapper is checked in without the Unix executable bit.
-      - name: Assemble debug APK
-        run: bash ./gradlew :app:assembleDebug
+      - name: Build debug APK, run unit tests and lint
+        run: bash ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --continue
