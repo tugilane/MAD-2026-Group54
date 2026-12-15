@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -461,13 +461,15 @@ private fun WorkoutSetRow(
             modifier = Modifier.padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
         ) {
-            Row(
+            // The fields move below the label when both don't fit on one line.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = Dimens.spacingSmall),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
                 ) {
                     Text(
@@ -493,93 +495,98 @@ private fun WorkoutSetRow(
                         )
                     }
                 }
-                CompactNumberField(
-                    value = repsText,
-                    description = stringResource(R.string.set_reps_description, setNumber),
-                    keyboardType = KeyboardType.Number,
-                    modifier = Modifier.width(48.dp),
-                    enabled = editable,
-                    onValueChange = { value ->
-                        if (editable && value.all { it in '0'..'9' }) {
-                            repsText = value
-                            reportEditedSet(
-                                value.toIntOrNull() ?: 0,
-                                weightKg
-                            )
-                        }
-                    },
-                )
-                Text("×", style = MaterialTheme.typography.bodyMedium)
-                if (bodyweight) {
-                    Text(
-                        text = stringResource(R.string.reps_unit),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     CompactNumberField(
-                        value = weightText,
-                        description = stringResource(R.string.set_weight_description, setNumber),
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.width(72.dp),
+                        value = repsText,
+                        description = stringResource(R.string.set_reps_description, setNumber),
+                        keyboardType = KeyboardType.Number,
+                        modifier = Modifier.width(48.dp),
                         enabled = editable,
                         onValueChange = { value ->
-                            // Ignore invalid weight text, including more than two decimal places.
-                            if (editable && isValidWeightInput(value)) {
-                                weightText = value
-                                val enteredWeight = value.toDoubleOrNull()
-                                    ?.takeIf { it.isFinite() }
-                                // isFinite() guards against a huge number of digits becoming Infinity.
-                                if (enteredWeight != null) {
-                                    // The user types in their own unit; sets are stored in kg.
-                                    reportEditedSet(
-                                        reps,
-                                        weightUnit.toKg(enteredWeight),
-                                    )
+                            if (editable && value.all { it in '0'..'9' }) {
+                                repsText = value
+                                reportEditedSet(
+                                    value.toIntOrNull() ?: 0,
+                                    weightKg
+                                )
+                            }
+                        },
+                    )
+                    Text("×", style = MaterialTheme.typography.bodyMedium)
+                    if (bodyweight) {
+                        Text(
+                            text = stringResource(R.string.reps_unit),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        CompactNumberField(
+                            value = weightText,
+                            description = stringResource(R.string.set_weight_description, setNumber),
+                            keyboardType = KeyboardType.Decimal,
+                            modifier = Modifier.width(72.dp),
+                            enabled = editable,
+                            onValueChange = { value ->
+                                // Ignore invalid weight text, including more than two decimal places.
+                                if (editable && isValidWeightInput(value)) {
+                                    weightText = value
+                                    val enteredWeight = value.toDoubleOrNull()
+                                        ?.takeIf { it.isFinite() }
+                                    // isFinite() guards against a huge number of digits becoming Infinity.
+                                    if (enteredWeight != null) {
+                                        // The user types in their own unit; sets are stored in kg.
+                                        reportEditedSet(
+                                            reps,
+                                            weightUnit.toKg(enteredWeight),
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                        Text(
+                            text = weightUnitLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    val isChecked = draftSet.isCompleted && validCompleted
+                    val completionDescription = stringResource(
+                        if (isChecked) {
+                            R.string.mark_set_incomplete
+                        } else {
+                            R.string.mark_set_complete
+                        },
+                        setNumber,
+                    )
+                    Checkbox(
+                        checked = isChecked,
+                        onCheckedChange = { checked ->
+                            if (!checked) {
+                                validationMessage = null
+                                onSetChanged(draftSet.copy(isCompleted = false))
+                            } else if (draftSet.isValidForCompletion(exerciseType)) {
+                                validationMessage = null
+                                onSetChanged(draftSet.copy(isCompleted = true))
+                            } else {
+                                validationMessage = if (reps <= 0) {
+                                    R.string.workout_set_reps_required
+                                } else {
+                                    R.string.workout_set_weight_required
                                 }
                             }
                         },
-                    )
-                    Text(
-                        text = weightUnitLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(Dimens.minTouchTarget)
+                            .semantics {
+                                contentDescription = completionDescription
+                            },
+                        enabled = editable,
                     )
                 }
-
-                val isChecked = draftSet.isCompleted && validCompleted
-                val completionDescription = stringResource(
-                    if (isChecked) {
-                        R.string.mark_set_incomplete
-                    } else {
-                        R.string.mark_set_complete
-                    },
-                    setNumber,
-                )
-                Checkbox(
-                    checked = isChecked,
-                    onCheckedChange = { checked ->
-                        if (!checked) {
-                            validationMessage = null
-                            onSetChanged(draftSet.copy(isCompleted = false))
-                        } else if (draftSet.isValidForCompletion(exerciseType)) {
-                            validationMessage = null
-                            onSetChanged(draftSet.copy(isCompleted = true))
-                        } else {
-                            validationMessage = if (reps <= 0) {
-                                R.string.workout_set_reps_required
-                            } else {
-                                R.string.workout_set_weight_required
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .size(Dimens.minTouchTarget)
-                        .semantics {
-                            contentDescription = completionDescription
-                        },
-                    enabled = editable,
-                )
             }
 
             validationMessage?.let { message ->
@@ -604,7 +611,7 @@ private fun CompactNumberField(
 ) {
     Surface(
         modifier = modifier
-            .height(36.dp)
+            .heightIn(min = Dimens.minTouchTarget)
             .semantics { contentDescription = description },
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -616,13 +623,17 @@ private fun CompactNumberField(
             enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall),
+                .padding(horizontal = Dimens.spacingXSmall, vertical = Dimens.spacingXSmall),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             ),
+            // Centre the number vertically in the field.
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.Center) { innerTextField() }
+            },
         )
     }
 }

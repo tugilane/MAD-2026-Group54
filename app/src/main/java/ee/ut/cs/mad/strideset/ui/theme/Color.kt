@@ -15,7 +15,7 @@ val PrimaryTextColor = Color(0xFF26262C)
 val PrimaryActionColor = Color(0xFF41424C)
 
 /** Figma "Secondary": color for additional text. */
-val SecondaryTextColor = Color(0xFF78746F)
+val SecondaryTextColor = Color(0xFF6F6B66)
 
 /** Figma "Inactive / placeholder": color for placeholder text. */
 val InactiveColor = Color(0xFFA09B96)

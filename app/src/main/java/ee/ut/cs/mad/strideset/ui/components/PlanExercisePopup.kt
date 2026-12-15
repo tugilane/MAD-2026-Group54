@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +62,8 @@ internal fun PlanExercisePopup(
     val weightLabel = stringResource(R.string.target_weight)
     // The unit comes from Settings and is displayed beside the editable number.
     val weightUnitLabel = stringResource(weightUnitSymbol(weightUnit))
+    // With a large system font, "Set 1" and "Remove" move above the fields so the numbers fit.
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -77,11 +80,21 @@ internal fun PlanExercisePopup(
                 ) {
                     items(sets.size) { index ->
                         val set = sets[index]
+                        if (largeText) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(stringResource(R.string.set_number, index + 1))
+                                RemoveSetButton(onClick = { sets.removeAt(index) })
+                            }
+                        }
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(stringResource(R.string.set_number, index + 1))
+                            if (!largeText) Text(stringResource(R.string.set_number, index + 1))
                             SetNumberField(
                                 label = repsLabel,
                                 value = set.reps,
@@ -108,12 +121,7 @@ internal fun PlanExercisePopup(
                                 )
                                 Text(weightUnitLabel, style = MaterialTheme.typography.bodyLarge)
                             }
-                            TextButton(
-                                onClick = { sets.removeAt(index) },
-                                contentPadding = PaddingValues(4.dp),
-                            ) {
-                                Text(stringResource(R.string.remove_plan_exercise))
-                            }
+                            if (!largeText) RemoveSetButton(onClick = { sets.removeAt(index) })
                         }
                     }
                 }
@@ -138,6 +146,13 @@ internal fun PlanExercisePopup(
             }
         },
     )
+}
+
+@Composable
+private fun RemoveSetButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(4.dp)) {
+        Text(stringResource(R.string.remove_plan_exercise))
+    }
 }
 
 // Put the label above the field to give it room on narrow screens.

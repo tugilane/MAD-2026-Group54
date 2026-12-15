@@ -59,7 +59,12 @@ fun SelectedDayHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = formatCalendarDay(date), style = MaterialTheme.typography.titleMedium)
+        // weight(1f): a long date wraps at a space, so the count keeps the width it needs.
+        Text(
+            text = formatCalendarDay(date),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium
+        )
 
         // Only show the count when there is something to count; the empty text says the rest.
         if (activityCount > 0) {
