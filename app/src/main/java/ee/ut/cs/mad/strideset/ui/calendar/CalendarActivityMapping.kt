@@ -47,7 +47,8 @@ private fun workoutToCalendarActivity(workout: Workout, resources: Resources): C
         title = workout.name,
         detail = detail,
         isRun = false,
-        id = workout.id
+        id = workout.id,
+        startedAt = workout.startedAt
     )
 }
 
@@ -67,7 +68,8 @@ private fun runToCalendarActivity(run: Run, distanceUnit: DistanceUnit, resource
         title = resources.getString(R.string.run_title),
         detail = detail,
         isRun = true,
-        id = run.id
+        id = run.id,
+        startedAt = run.startedAt
     )
 }
 
