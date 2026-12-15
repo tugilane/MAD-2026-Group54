@@ -24,17 +24,17 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 
 | T | Scenario | Pass when | AC | Last result |
 |---|---|---|---|---|
-| T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ⬜ |
-| T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | ⬜ |
-| T3 | After T2, start "Push day" again | Previous result ("Last: 8 × 60 kg") shown per set; edited value saved | AC4 | ⬜ |
-| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | ⬜ |
-| T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ⬜ retest after PR #52 |
-| T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ⬜ |
-| T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ⬜ |
-| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ✅ See [QA results](stage-4-qa.md) |
-| T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ⬜ |
-| T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ⬜ |
-| T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ✅ All four actions measured at approximately 0.30–0.50 s. See [QA results](stage-4-qa.md) |
+| T1 | Create plan "Push day" + custom exercise | Plan listed; custom exercise in picker | AC2, AC3 | ✅ 2026-12-15, physical Pixel 8 release; plan-creation flow worked (QA01) |
+| T2 | Log 3 sets from "Push day", edit one, finish, restart app | Summary correct; workout in calendar, unchanged after restart | AC1, AC6 | 🟡 2026-12-15, physical Pixel 8 release; data persisted, but a one-time bug appeared- finish spinner lasted 8 minutes and summary was blocked (QA02, PX1) |
+| T3 | After T2, start "Push day" again | Previous result ("Last: 8 × 60 kg") shown per set; edited value saved | AC4 | ✅ 2026-12-15, physical Pixel 8 release; previous-results flow reported working (QA03) |
+| T4 | Start, run a few minutes, finish | Time/distance/pace update; summary + calendar entry | AC5 | 🟡 Physical Pixel 8 release: in progress; outdoor testing pending (QA15); indoor no-fix observation recorded separately (QA12) |
+| T5 | Calendar: open marked day + activity, then empty day | Right activities, details open; empty-day message | AC6, E1 | ✅ 2026-12-15, physical Pixel 8 release; tested Calendar flow worked, indoor run displayed 0.00 km. Retest with an outdoor run (QA14) |
+| T6 | Switch to mi + lb, open past run/workout, restart | Values converted; setting kept | AC7, E10 | ✅ 2026-12-15, physical Pixel 8 release; flow reported working (QA04) |
+| T7 | Empty reps, weight "-5", save set | Error shown; set not saved | AC1, E3 | ✅ 2026-12-15, physical Pixel 8 release; invalid-input flow worked (QA07) |
+| T8 | Start run, deny location | Explanation + open-settings option | AC5, E6 | ✅ Emulator staging: denied permission explained with Open settings available. 🟡 Physical Pixel 8 release: in progress (QA16). See [QA results](stage-4-qa.md). |
+| T9 | Log a set, lock phone / switch apps 1 min, return | Workout still in progress, set kept, timer correct | AC1, E8 | ✅ 2026-12-15, physical Pixel 8 release; interruption/Resume/Discard flow worked (QA06); earlier QA11 remains separate |
+| T10 | Open an exercise never logged | No "Last:" line, nothing breaks | AC4, E5 | ✅ 2026-12-15, physical Pixel 8 release; no-history flow reported working (QA03) |
+| T11 | Time: open workout, add set, save custom exercise, end run | Local actions ≤ ~500 ms (report2's "network" part ➖: app is offline) | AC8 | ✅ Emulator staging: four actions measured at approximately 0.30–0.50 s. 🟡 Physical Pixel 8 release: no timings recorded; responsiveness felt consistent except the one-time 8-minute loading state (QA02, PX1). See [QA results](stage-4-qa.md). |
 
 ## Stage 3 feedback → status
 
@@ -53,8 +53,8 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 |---|---|---|---|
 | 1 | Test all features and user flows | 🟡 | Unit bugs found by hand (#47, #49). Next: full T1–T11 pass on `rc1` |
 | 2 | Multiple devices, screen sizes, OS versions | ⬜ | Only Samsung SM-A546B (Android 17) + API 37 emulator. Next: small screen + API 26/29 emulator |
-| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; T11 timings completed. See [QA results](stage-4-qa.md). |
-| 4 | Security, permissions, auth, sensitive data | 🟡 | Auth ➖ (no accounts). T8 passed; team decision on Android Auto Backup (`allowBackup="true"`) remains. See [QA results](stage-4-qa.md). |
+| 3 | Performance, loading, crashes, network failure, offline | 🟡 | Release (R8) 9.0 → 1.65 MB, cold start ~0.6 s, no crash on launch. Airplane Mode QA partially passed; T11 emulator timings completed. Physical Pixel 8 release: timings not measured; one-time finish spinner recorded (QA02, PX1). See [QA results](stage-4-qa.md). |
+| 4 | Security, permissions, auth, sensitive data | 🟡 | Auth ➖ (no accounts). T8 passed on emulator staging; physical Pixel 8 release check remains in progress (QA16). Team decision on Android Auto Backup (`allowBackup="true"`) remains. See [QA results](stage-4-qa.md). |
 | 5 | Bug log (severity, repro, owner, status) | 🟡 | GitHub issues with repro steps; table below. Next: severity labels, file open bugs |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | 🟡 | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68). Next: open bugs below |
 | 7 | Analytics/crash reporting or privacy-conscious alternative | ⬜ | Plan: document "no SDK by design" (offline, no `INTERNET` permission) |
