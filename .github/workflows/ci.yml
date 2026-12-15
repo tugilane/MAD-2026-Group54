@@ -26,6 +26,11 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Ensure Android SDK 37 is installed
         run: |
           if [ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ]; then
