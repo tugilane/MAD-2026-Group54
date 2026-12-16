@@ -132,11 +132,11 @@ internal fun RunScreen(
                 if (dialog == RunDialog.LEAVE) {
                     Column {
                         Text(stringResource(if (run?.isPaused == true) R.string.run_leave_paused_message else R.string.run_leave_message))
-                        TextButton(onClick = { dialog = null; onBack() }) {
+                        TextButton(onClick = { dialog = null; onBack() }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(if (run?.isPaused == true) R.string.run_leave_paused else R.string.run_background))
                         }
-                        TextButton(onClick = { dialog = RunDialog.FINISH }) { Text(stringResource(R.string.run_finish)) }
-                        TextButton(onClick = { dialog = RunDialog.DISCARD }) { Text(stringResource(R.string.run_discard)) }
+                        TextButton(onClick = { dialog = RunDialog.FINISH }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.run_finish)) }
+                        TextButton(onClick = { dialog = RunDialog.DISCARD }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.run_discard)) }
                     }
                 } else Text(stringResource(if (dialog == RunDialog.FINISH) R.string.run_finish_message else R.string.run_discard_message))
             },
