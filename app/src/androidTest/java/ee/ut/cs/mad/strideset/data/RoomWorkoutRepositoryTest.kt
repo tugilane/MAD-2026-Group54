@@ -137,6 +137,39 @@ class RoomWorkoutRepositoryTest {
     }
 
     @Test
+    fun planStartsWithTheWeightsCompletedLastTime() = runBlocking<Unit> {
+        val planId = plans.savePlan(
+            WorkoutPlan(
+                name = "Full body",
+                exercises = listOf(
+                    PlanExercise(exercise("Squat"), listOf(PlanSet(8, 60.0), PlanSet(8, 60.0))),
+                    PlanExercise(exercise("Bench press"), listOf(PlanSet(8))), // no weight in the plan
+                    PlanExercise(exercise("Pull-up"), listOf(PlanSet(8))),
+                ),
+            )
+        )
+        val first = workouts.startWorkout(planId)
+        val (squat, bench, pullUp) = loadWorkout(first).exercises.map { it.sets }
+        workouts.updateSet(squat[0].copy(reps = 6, weightKg = 70.0, isCompleted = true))
+        workouts.updateSet(squat[1].copy(weightKg = 75.0)) // not completed, so the plan's 60 kg stays
+        workouts.updateSet(bench[0].copy(weightKg = 50.0, isCompleted = true))
+        workouts.updateSet(pullUp[0].copy(isCompleted = true))
+        workouts.finishWorkout(first)
+
+        val second = loadWorkout(workouts.startWorkout(planId))
+
+        // Only the weights change: the plan's target reps stay 8.
+        assertEquals(
+            listOf(
+                "Squat" to listOf(8 to 70.0, 8 to 60.0),
+                "Bench press" to listOf(8 to 50.0),
+                "Pull-up" to listOf(8 to 0.0),
+            ),
+            second.exercises.map { item -> item.exercise.name to item.sets.map { it.reps to it.weightKg } },
+        )
+    }
+
+    @Test
     fun startingFromMissingPlanIsRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { workouts.startWorkout(planId = 999) }

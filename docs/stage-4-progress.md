@@ -90,6 +90,8 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | #35c | Calendar at max font size: days 20/30 lose a digit, activity count wraps | minor | Oliver | ✅ PR #68 |
 | #35d | Low contrast on unselected tabs, weekday letters and secondary text | minor | Oliver | ✅ PR #68 |
 | – | Finishing a workout can occasionally leave an endless loading spinner (also when rotating on the summary) | major | Oliver | ✅ PR #73 |
+| – | Buttons in the "leave workout" and "leave run" popups only react on their text, not across the popup width | minor | Oliver | 🟡 fixed, PR pending |
+| – | Repeating a plan starts with the plan's original weights, not the ones used last time (most visible in the premade plans) | major | Oliver | 🟡 fixed, PR pending |
 
 ## Done log
 
@@ -118,6 +120,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - Decision: R8 on for release; device tests only cover staging, so R8 is verified by manual RC testing.
 - Finding: unit bugs came from screens using `weightKg` directly instead of `WeightUnit.toLb/toKg`.
 - Decision (2026-12-15): secondary text colour is #6F6B66 instead of Figma's #78746F, for WCAG AA contrast on cards.
+- Decision (2026-12-16): finishing a workout saves the completed sets' weights to its plan, so the next workout starts with them; target reps stay as planned.
 - Decision (2026-12-15): Android Auto Backup stays on (`allowBackup="true"`), so users can restore their history on a new phone.
 - Finding: Battery Saver delays GPS on Samsung → flaky run test, fixed by waiting for GPS.
 - Feedback F1–F6: list what was fixed; correct Stage 3 claims that didn't match the code (run Retry in §8 unless

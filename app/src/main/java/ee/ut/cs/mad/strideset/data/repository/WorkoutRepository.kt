@@ -33,7 +33,10 @@ interface WorkoutRepository {
 
     suspend fun deleteSet(setId: Long)
 
-    /** @throws EmptyWorkoutException if no set has been marked completed */
+    /**
+     * Finishes the workout. If it was started from a plan, the plan keeps the completed sets' weights for next time.
+     * @throws EmptyWorkoutException if no set has been marked completed
+     */
     suspend fun finishWorkout(workoutId: Long)
 
     /** Deletes the workout and all its sets. */

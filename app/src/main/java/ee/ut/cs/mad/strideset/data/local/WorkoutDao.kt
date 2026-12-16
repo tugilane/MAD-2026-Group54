@@ -132,11 +132,43 @@ interface WorkoutDao {
     @Query("UPDATE workouts SET finishedAt = :finishedAt WHERE id = :id")
     suspend fun setFinishedAt(id: Long, finishedAt: Long)
 
+    /**
+     * Copies the weights of the workout's completed sets to the same sets of its plan, so the plan's next
+     * workout starts with them. Sets that were not completed or have no weight leave the plan as it is.
+     * Matching exerciseId too skips an exercise that was moved or replaced in the plan during the workout.
+     */
+    @Query(
+        """
+        UPDATE plan_sets
+        SET weightKg = COALESCE(
+            (
+                SELECT workout_sets.weightKg FROM workout_sets
+                JOIN workout_exercises ON workout_exercises.id = workout_sets.workoutExerciseId
+                JOIN workouts ON workouts.id = workout_exercises.workoutId
+                JOIN plan_exercises ON plan_exercises.planId = workouts.planId
+                    AND plan_exercises.position = workout_exercises.position
+                    AND plan_exercises.exerciseId = workout_exercises.exerciseId
+                WHERE workouts.id = :workoutId
+                  AND plan_exercises.planId = plan_sets.planId
+                  AND plan_exercises.position = plan_sets.exercisePosition
+                  AND workout_sets.position = plan_sets.setIndex
+                  AND workout_sets.isCompleted = 1
+                  AND workout_sets.weightKg > 0
+                LIMIT 1
+            ),
+            weightKg
+        )
+        WHERE planId = (SELECT workouts.planId FROM workouts WHERE workouts.id = :workoutId)
+        """
+    )
+    suspend fun copyCompletedWeightsToPlan(workoutId: Long)
+
     @Transaction
     suspend fun finishWorkoutIfValid(workoutId: Long, finishedAt: Long): WorkoutFinishResult {
         if (countInvalidCompletedSets(workoutId) > 0) return WorkoutFinishResult.INVALID_COMPLETED_SETS
         if (countCompletedSets(workoutId) == 0) return WorkoutFinishResult.NO_COMPLETED_SETS
         setFinishedAt(workoutId, finishedAt)
+        copyCompletedWeightsToPlan(workoutId)
         return WorkoutFinishResult.FINISHED
     }
 
