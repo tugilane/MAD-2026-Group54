@@ -5,17 +5,16 @@ Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not 
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
 Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
-_Last updated: 2026-12-15 · `main` at `6effab6`_
+_Last updated: 2026-12-16 · `main` at `1706005` + #77_
 
 ## Implemented so far
 
-- **Plans:** create and edit plans with per-set reps/weight; custom exercises in the exercise picker.
+- **Plans:** create, edit and delete plans with per-set reps/weight; custom exercises in the exercise picker.
 - **Gym workout:** start from a plan or empty, log/edit sets, add exercises, finish → summary, discard; "Last: 8 × 60 kg" per set from the previous workout (PR #58; weight suggestion descoped); invalid sets can't be completed (PR #55); saved as you go (survives app kill).
 - **Run:** GPS tracking with time/distance/pace, pause/resume/finish/discard, foreground service, recovery after the app is killed.
 - **Home:** Start workout / Start run; "Resume workout" / "Resume run" while one is in progress (PR #54).
 - **Calendar:** month grid with workout/run markers; day list; details popup for each activity (PR #52).
 - **Settings:** kg/lb and km/mi; all stored data converts on display.
-- **Missing:** deleting a plan (AC2: repository has `deletePlan`, no screen uses it).
 
 ## Test scenarios (T1–T11)
 
@@ -110,6 +109,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-15 · Draft store listing written: description, contact and screenshot captions
 - 2026-12-15 · Privacy policy and terms of service written; no-analytics decision documented (PR #74)
 - 2026-12-15 · CI runs unit tests and lint on every PR, not only the build (F5)
+- 2026-12-16 · Plans can be deleted from Edit plan (AC2 complete); finished workouts stay in the Calendar; message when no plans are left (#77)
 
 ## Notes for the report
 

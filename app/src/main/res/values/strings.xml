@@ -72,6 +72,7 @@
     <string name="start_empty_workout">Start empty workout</string>
     <string name="empty_workout_hint">Add exercises as you go</string>
     <string name="saved_plans">SAVED PLANS</string>
+    <string name="no_saved_plans">No saved plans yet.</string>
     <string name="create_plan">Create plan</string>
     <string name="new_plan_title">New plan</string>
     <string name="edit_plan_title">Edit plan</string>
@@ -128,6 +129,10 @@
     <string name="selected_plan_id">Selected plan ID: %1$d</string>
     <string name="edit_plan">Edit</string>
     <string name="save_plan">Save</string>
+    <string name="delete_plan">Delete plan</string>
+    <string name="delete_plan_title">Delete “%1$s”?</string>
+    <string name="delete_plan_message">Your finished workouts stay in the calendar.</string>
+    <string name="confirm_delete">Delete</string>
     <string name="plan_name">PLAN NAME</string>
     <string name="plan_name_hint">e.g. Lower body</string>
     <string name="plan_exercises">EXERCISES</string>
@@ -150,6 +155,7 @@
     <string name="exercise_name_taken">An exercise with this name already exists.</string>
     <string name="reorder_exercises">Reorder</string>
     <string name="plan_save_error">Could not save the plan. Please try again.</string>
+    <string name="plan_delete_error">Could not delete the plan. Please try again.</string>
     <string name="plan_save_input_error">Could not save these plan details. Check the name, exercises, reps and weights.</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
