@@ -262,16 +262,16 @@ internal fun WorkoutScreen(
                 }
                 TextButton(onClick = {
                     if (attemptFinish()) showBackDialog = false
-                }, enabled = !finishInProgress) { Text(stringResource(R.string.finish_and_save)) }
+                }, enabled = !finishInProgress, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.finish_and_save)) }
                 TextButton(onClick = {
                     showBackDialog = false
                     onMinimize()
-                }, enabled = !finishInProgress) { Text(stringResource(R.string.workout_background)) }
+                }, enabled = !finishInProgress, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.workout_background)) }
                 TextButton(onClick = {
                     showBackDialog = false
                     showDiscardDialog = true
-                }, enabled = !finishInProgress) { Text(stringResource(R.string.discard_workout)) }
-                TextButton(onClick = { showBackDialog = false }, enabled = !finishInProgress) {
+                }, enabled = !finishInProgress, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.discard_workout)) }
+                TextButton(onClick = { showBackDialog = false }, enabled = !finishInProgress, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.continue_workout))
                 }
             }
