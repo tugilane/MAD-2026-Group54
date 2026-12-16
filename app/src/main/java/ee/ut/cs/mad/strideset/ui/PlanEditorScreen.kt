@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -60,6 +61,9 @@ import android.database.sqlite.SQLiteException
 /**
  * A null plan opens the New plan form. An existing plan opens Edit plan
  * and supplies the saved name and exercise list.
+ *
+ * [onDelete] is called once, after the user has confirmed deleting the plan. The caller then deletes it and
+ * leaves this screen. Null hides the Delete button, because a new plan has nothing to delete yet.
  */
 @Composable
 internal fun PlanEditorScreen(
@@ -69,6 +73,7 @@ internal fun PlanEditorScreen(
     exercises: List<Exercise>,
     onBack: () -> Unit,
     onSave: (suspend (WorkoutPlan) -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
 ) {
     // Both New plan and Edit plan use this screen.
     val title = if (plan == null) R.string.new_plan_title else R.string.edit_plan_title
@@ -93,6 +98,8 @@ internal fun PlanEditorScreen(
     var replacingEntryKey by rememberSaveable { mutableStateOf<String?>(null) }
     // This switch changes cards from editing to dragging.
     var reordering by rememberSaveable { mutableStateOf(false) }
+    // Saved, so the confirmation stays open when the phone is rotated.
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
@@ -179,6 +186,17 @@ internal fun PlanEditorScreen(
                 )
                 showPicker = false
             },
+        )
+    }
+    if (showDeleteDialog && plan != null && onDelete != null) {
+        DeletePlanDialog(
+            // The saved name: a name that is still being typed is not what gets deleted.
+            planName = plan.name,
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
+            },
+            onDismiss = { showDeleteDialog = false },
         )
     }
     ScreenLayout(
@@ -333,6 +351,17 @@ internal fun PlanEditorScreen(
                     }
                 }
             }
+            // Deleting is rare, so it scrolls with the list instead of staying next to Add exercise.
+            if (plan != null && onDelete != null) {
+                TextButton(
+                    enabled = !reordering && !saving,
+                    onClick = { showDeleteDialog = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(stringResource(R.string.delete_plan))
+                }
+            }
         }
         // This button sits below the scrolling form so it stays within reach.
         OutlinedButton(
@@ -347,6 +376,22 @@ internal fun PlanEditorScreen(
             Text(stringResource(R.string.add_exercise), style = MaterialTheme.typography.titleMedium)
         }
     }
+}
+
+/** Asks the user to confirm deleting the plan called [planName]. Tapping outside or pressing Back cancels. */
+@Composable
+private fun DeletePlanDialog(planName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_plan_title, planName)) },
+        text = { Text(stringResource(R.string.delete_plan_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.confirm_delete)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 // Save the row's exercise details as well as its sets so library loading cannot lose edits.

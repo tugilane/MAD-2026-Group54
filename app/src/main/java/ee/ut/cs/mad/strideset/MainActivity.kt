@@ -64,6 +64,16 @@ class MainActivity : ComponentActivity() {
                     onSavePlan = { plan ->
                         (application as StrideSetApplication).container.workoutPlanRepository.savePlan(plan)
                     },
+                    onDeletePlan = { planId ->
+                        try {
+                            container.workoutPlanRepository.deletePlan(planId)
+                            true
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            Toast.makeText(this@MainActivity, R.string.plan_delete_error, Toast.LENGTH_LONG).show()
+                            false
+                        }
+                    },
                     activeWorkoutFlow = activeWorkout,
                     onStartWorkout = { planId ->
                         try {

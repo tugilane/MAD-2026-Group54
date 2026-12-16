@@ -16,18 +16,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ee.ut.cs.mad.strideset.R
 import ee.ut.cs.mad.strideset.ui.components.ScreenLayout
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
+import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 
 /** A row in the saved-plan list. The name and count are displayed, and the ID identifies the plan to start or edit. */
 internal data class WorkoutPlanChoice(val id: Long, val name: String, val exerciseCount: Int)
 
-/** Displays plans supplied by the caller and reports which action the user chose. */
+/**
+ * Displays plans supplied by the caller and reports which action the user chose.
+ * [plans] is null while the plans are still loading, so "No saved plans yet." only shows when there really are none.
+ */
 @Composable
 internal fun ChooseWorkoutScreen(
-    plans: List<WorkoutPlanChoice>,
+    plans: List<WorkoutPlanChoice>?,
     onBack: () -> Unit,
     onStartWorkout: (Long?) -> Unit,
     onEditPlan: (Long?) -> Unit,
@@ -74,8 +79,17 @@ internal fun ChooseWorkoutScreen(
                     )
                 }
             }
-            plans.forEach { plan ->
-                WorkoutPlanRow(plan, onStart = { onStartWorkout(plan.id) }, onEdit = { onEditPlan(plan.id) })
+            if (plans != null) {
+                if (plans.isEmpty()) {
+                    Text(
+                        stringResource(R.string.no_saved_plans),
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                plans.forEach { plan ->
+                    WorkoutPlanRow(plan, onStart = { onStartWorkout(plan.id) }, onEdit = { onEditPlan(plan.id) })
+                }
             }
         }
     }
@@ -101,5 +115,14 @@ private fun WorkoutPlanRow(plan: WorkoutPlanChoice, onStart: () -> Unit, onEdit:
                 Text(stringResource(R.string.edit_plan), Modifier.padding(Dimens.spacingSmall))
             }
         }
+    }
+}
+
+/** Preview of Choose workout after every plan has been deleted. */
+@Preview(name = "No saved plans", showBackground = true)
+@Composable
+private fun ChooseWorkoutScreenEmptyPreview() {
+    StrideSetTheme {
+        ChooseWorkoutScreen(plans = emptyList(), onBack = {}, onStartWorkout = {}, onEditPlan = {})
     }
 }

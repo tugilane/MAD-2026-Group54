@@ -69,6 +69,8 @@ fun StrideSetApp(
     savedPlans: Flow<List<WorkoutPlan>>,
     availableExercises: Flow<List<Exercise>> = emptyFlow(),
     onSavePlan: (suspend (WorkoutPlan) -> Unit)? = null,
+    /** Deletes the plan with this id. Returns false if that failed, and the user then stays in the editor. */
+    onDeletePlan: suspend (Long) -> Boolean = { false },
     activeWorkoutFlow: Flow<Workout?>,
     onStartWorkout: suspend (Long?) -> Boolean,
     onDiscardWorkout: suspend (Long) -> Boolean,
@@ -148,9 +150,10 @@ fun StrideSetApp(
                     onWeightUnitSelected = onWeightUnitSelected
                 )
             } else if (destination == AppDestination.ChooseWorkout) {
-                val plans by savedPlans.collectAsState(initial = emptyList())
+                // null until Room has answered, so the "no plans" message does not flash while loading.
+                val plans: List<WorkoutPlan>? by savedPlans.collectAsState(initial = null)
                 ChooseWorkoutScreen(
-                    plans = plans.map { WorkoutPlanChoice(it.id, it.name, it.exercises.size) },
+                    plans = plans?.map { WorkoutPlanChoice(it.id, it.name, it.exercises.size) },
                     onBack = goBack,
                     onStartWorkout = { planId ->
                         coroutineScope.launch {
@@ -251,7 +254,24 @@ fun StrideSetApp(
                     val plans: List<WorkoutPlan>? by savedPlans.collectAsState(initial = null)
                     val plan = plans?.firstOrNull { it.id == planId }
                     if (plan != null) {
-                        PlanEditorScreen(plan = plan, weightUnit = settings.weightUnit, exercises = exercises, onBack = goBack, onSave = onSavePlan)
+                        PlanEditorScreen(
+                            plan = plan,
+                            weightUnit = settings.weightUnit,
+                            exercises = exercises,
+                            onBack = goBack,
+                            onSave = onSavePlan,
+                            onDelete = {
+                                // Deleting makes this plan null, which removes the editor and cancels its
+                                // coroutines. Run it in this scope instead, so we always get back to the list.
+                                coroutineScope.launch {
+                                    if (onDeletePlan(planId)) {
+                                        // Not goBack(): if the user already left the editor, that would go Home.
+                                        selectedPlanId = null
+                                        destination = AppDestination.ChooseWorkout
+                                    }
+                                }
+                            },
+                        )
                     } else {
                         ScreenLayout(
                             title = stringResource(R.string.edit_plan_title),
