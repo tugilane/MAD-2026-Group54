@@ -27,7 +27,7 @@ The [Privacy Policy](privacy-policy.md) explains what data the app uses.
 
 ## Source code
 
-The source code is available under the [MIT License](../../LICENSE). These terms do not limit your rights under that licence.
+The source code is available under the [MIT License](../../../LICENSE). These terms do not limit your rights under that licence.
 
 ## No warranty
 
