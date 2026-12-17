@@ -27,7 +27,7 @@ StrideSet works offline: no account, API key or server is needed. It runs on And
 
 ## Stage 4 documents
 
-[Progress and bug log](docs/stage-4/stage-4-progress.md) · [QA results](docs/stage-4/stage-4-qa.md) ·
+[Stage 4 report](docs/stage-4/report4.md) · [Progress and bug log](docs/stage-4/stage-4-progress.md) · [QA results](docs/stage-4/stage-4-qa.md) ·
 [Staging and release builds](docs/stage-4/staging-and-release.md) · [Store listing](docs/stage-4/store-listing/listing.md) ·
 [Privacy policy](docs/stage-4/store-listing/privacy-policy.md) · [Terms of service](docs/stage-4/store-listing/terms-of-service.md)
 
