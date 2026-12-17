@@ -5,7 +5,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not 
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](../report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
 Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
-_Last updated: 2026-12-17 · `main` at `a8d232f` (release candidate)_
+_Last updated: 2026-12-17 · `v1.0.0` released from `main` at `0e8cc65`_
 
 ## Implemented so far
 
@@ -44,7 +44,7 @@ Full steps in `report2.md` §3. "Last result" = latest manual run: the release c
 | F3 | Workout screen shows/saves kg when lb selected | ✅ fixed | #49, PR #50 |
 | F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | 🟡 Calendar fixed (PR #81); run documented as a limitation | Bug log F4a, F4b |
 | F5 | CI runs no tests/lint and isn't a required check; only the run flow has a ViewModel | 🟡 CI runs tests + lint; rest open | Activity 12, bug log F5c |
-| F6 | No staging APK or release | ⬜ open | Activity 8 |
+| F6 | No staging APK or release | ✅ release and staging APKs attached to the GitHub Release | [v1.0.0](https://github.com/tugilane/MAD-2026-Group54/releases/tag/v1.0.0) |
 
 ## Key activities
 
@@ -57,10 +57,10 @@ Full steps in `report2.md` §3. "Last result" = latest manual run: the release c
 | 5 | Bug log (severity, repro, owner, status) | ✅ | GitHub issues with repro steps; severity, owner and status in the table below |
 | 6 | Fix bugs and polish (layout, feedback, a11y, nav) | ✅ | Units bugs (PR #48, #50), Calendar details (PR #52), Home Resume (PR #54), set validation (PR #55), UI sizing + contrast (PR #68), finish spinner (PR #73), popup buttons + plan weights (PR #79), Calendar error (PR #81). The rest are known limitations of v1.0 |
 | 7 | Analytics/crash reporting or privacy-conscious alternative | ✅ | No SDK by design: the app is offline and has no `INTERNET` permission. Crashes and bugs are reported by testers as GitHub issues. Users are told in the [privacy policy](store-listing/privacy-policy.md) |
-| 8 | Release-candidate APK/AAB | 🟡 | Staging/release builds merged (PR #46): debug-key signed, R8 on. Candidate built from `a8d232f` passed the final Samsung pass without blocking bugs. No tag or GitHub Release yet (F6) |
+| 8 | Release-candidate APK/AAB | ✅ | Staging/release builds merged (PR #46): debug-key signed, R8 on. Candidate built from `a8d232f` passed the final Samsung pass without blocking bugs and became v1.0.0 |
 | 9 | Draft store listing (description, icon, screenshots, contact) | ✅ | Owner: Oliver. Description, contact, icon (PR #70) and screenshots (PR #71): [`listing.md`](store-listing/listing.md) |
 | 10 | Privacy policy + terms matching data practices | ✅ | Owner: Oliver. [Privacy policy](store-listing/privacy-policy.md) and [terms](store-listing/terms-of-service.md), checked against the code; Android backup stays on and is explained |
-| 11 | Stable demo release | ⬜ | Tag `v1.0.0` + GitHub Release with the APK after a clean RC pass |
+| 11 | Stable demo release | ✅ | GitHub Release [v1.0.0](https://github.com/tugilane/MAD-2026-Group54/releases/tag/v1.0.0) with `StrideSet-1.0.0.apk`, the exact file tested on the Samsung (same SHA-256) |
 | 12 | CI quality gate (F5) | ✅ | `ci.yml` builds the app and runs unit tests and lint on every PR. |
 
 ## Bug log
@@ -123,6 +123,7 @@ Full steps in `report2.md` §3. "Last result" = latest manual run: the release c
 - 2026-12-17 · All 129 device tests passed on the Android 17 emulator (#80 branch) and on the Samsung Galaxy A54 (`a8d232f`)
 - 2026-12-17 · Final manual pass on the Samsung Galaxy A54, release candidate `a8d232f`: SA01–SA17 passed, one minor bug (SX1)
 - 2026-12-17 · Code freeze: no more fixes or features before v1.0; open findings become known limitations (#82)
+- 2026-12-17 · StrideSet 1.0.0 released on GitHub (F6)
 
 ## Notes for the report
 

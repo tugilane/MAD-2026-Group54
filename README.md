@@ -9,7 +9,15 @@
 | 3. Build | Kristo Hark | Patrick Tiit Raal | Oliver Piir, Rander Erich Pikkani (co-Lead) | Marten Peljo | 19.11.2026 |
 | 4. Test & Launch | Patrick Tiit Raal | Oliver Piir | Marten Peljo | Rander Erich Pikkani, Kristo Hark (co-Lead) | 17.12.2026 |
 
-## Run the app
+## Install on a phone
+
+1. On an Android phone (8.0 or newer), open the [latest release](https://github.com/tugilane/MAD-2026-Group54/releases/latest) in the browser.
+2. Under **Assets**, tap `StrideSet-1.0.0.apk` to download it, then open the downloaded file.
+3. If Android asks, allow your browser to install unknown apps. Go back and tap **Install**.
+
+If a Samsung phone blocks the install, turn off **Auto Blocker** in its security settings, install, and turn it on again.
+
+## Run the app from source
 
 StrideSet works offline: no account, API key or server is needed. It runs on Android 8.0 (API 26) or newer.
 
