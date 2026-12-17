@@ -4,25 +4,36 @@
 
 | Stage | Product Lead | Design Lead | Development Lead | Quality Lead | Handover Date |
 |---|---|---|---|---|---|
-| 1. Plan | Marten Peljo, Oliver Piir (co-Lead) | Rander Erich Pikkani | Kristo Hark | Patrick Tiit Raal | 16.09 |
-| 2. Design | Rander Erich Pikkani| Kristo Hark, Marten Peljo (co-Lead) | Patrick Tiit Raal | Oliver Piir | 11.10 |
-| 3. Build | Kristo Hark | Patrick Tiit Raal | Oliver Piir, Rander Erich Pikkani (co-Lead) | Marten Peljo | 19.11 |
-| 4. Test & Launch | Patrick Tiit Raal | Oliver Piir | Marten Peljo | Rander Erich Pikkani, Kristo Hark (co-Lead) | Date |
+| 1. Plan | Marten Peljo, Oliver Piir (co-Lead) | Rander Erich Pikkani | Kristo Hark | Patrick Tiit Raal | 16.09.2026 |
+| 2. Design | Rander Erich Pikkani| Kristo Hark, Marten Peljo (co-Lead) | Patrick Tiit Raal | Oliver Piir | 11.10.2026 |
+| 3. Build | Kristo Hark | Patrick Tiit Raal | Oliver Piir, Rander Erich Pikkani (co-Lead) | Marten Peljo | 19.11.2026 |
+| 4. Test & Launch | Patrick Tiit Raal | Oliver Piir | Marten Peljo | Rander Erich Pikkani, Kristo Hark (co-Lead) | 17.12.2026 |
 
-## Latest Stage Progress Tracker 
-[Stage 4 Progress](docs/stage-4-progress.md).
+## Run the app
+
+StrideSet works offline: no account, API key or server is needed. It runs on Android 8.0 (API 26) or newer.
+
+- **Android Studio:** open the project, choose a phone or emulator and press **Run**. This installs **StrideSet Staging**.
+- **Command line:** `./gradlew installDebug` (on Windows `.\gradlew.bat installDebug`).
+- **Checks:** `./gradlew testDebugUnitTest lintDebug`.
+
+## Stage 4 documents
+
+[Progress and bug log](docs/stage-4/stage-4-progress.md) · [QA results](docs/stage-4/stage-4-qa.md) ·
+[Staging and release builds](docs/stage-4/staging-and-release.md) · [Store listing](docs/stage-4/store-listing/listing.md) ·
+[Privacy policy](docs/stage-4/store-listing/privacy-policy.md) · [Terms of service](docs/stage-4/store-listing/terms-of-service.md)
 
 ## Environments
 
 StrideSet is offline, so there is no server to stage. The two environments are two builds of the app.
-Step-by-step workflow and testing: [Staging and release builds](docs/staging-and-release.md).
+Step-by-step workflow and testing: [Staging and release builds](docs/stage-4/staging-and-release.md).
 
 | | Staging (testing) | Production (release candidate / demo) |
 |---|---|---|
 | Build type | `debug` | `release` |
 | App ID | `ee.ut.cs.mad.strideset.staging` | `ee.ut.cs.mad.strideset` |
 | Name under the icon | StrideSet Staging | StrideSet |
-| Version name | `1.0-staging` | `1.0` |
+| Version name | `1.0-staging` | `1.0.0` |
 | Debuggable | yes | no |
 | Code shrinking (R8) | off | on (APK ~1.7 MB instead of ~9 MB) |
 | Signing | Android debug key | Android debug key (see below) |
