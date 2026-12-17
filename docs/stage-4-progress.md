@@ -5,7 +5,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done · ❌ fails · ➖ not 
 Build and test how-to: [`staging-and-release.md`](staging-and-release.md). Full specs: [`report2.md`](report2.md) (AC1–AC8 §5, E1–E10 §2, T1–T11 §3).
 Detailed manual test results: [`stage-4-qa.md`](stage-4-qa.md).
 
-_Last updated: 2026-12-16 · `main` at `1706005` + #77_
+_Last updated: 2026-12-17 · `main` at `acadbfe` + #80_
 
 ## Implemented so far
 
@@ -42,7 +42,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F1 | No Resume on Home for a backgrounded workout; picking another plan silently reopens the old workout | ✅ fixed | #53, PR #54 |
 | F2 | Finished Calendar sessions can't be opened | ✅ fixed | #51, PR #52 |
 | F3 | Workout screen shows/saves kg when lb selected | ✅ fixed | #49, PR #50 |
-| F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | ⬜ open | Bug log F4a, F4b |
+| F4 | Calendar read error shows nothing; only the run's load failure has Retry (report claims more) | 🟡 Calendar fixed (#80), run open | Bug log F4a, F4b |
 | F5 | CI runs no tests/lint and isn't a required check; only the run flow has a ViewModel | 🟡 CI runs tests + lint; rest open | Activity 12, bug log F5c |
 | F6 | No staging APK or release | ⬜ open | Activity 8 |
 
@@ -77,7 +77,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 | F1b | Picking a different plan while a workout is active silently reopens the old one (`MainActivity.onStartWorkout`) | major | – | 🟡 mitigated by #53 (Choose workout unreachable from Home while active); code unchanged |
 | – | Run start fails silently if GPS not ready (`RunRoute` swallows error) | major | – | ⬜ |
 | #56 | Workouts don't show last performance ("Last:" UI + query existed, not connected) | major | Patrick | ✅ PR #58 |
-| F4a | Calendar: DB read error shows nothing, no message or Retry (E9) | minor | – | ⬜ |
+| F4a / #80 | Calendar: a DB read error crashes the app, no message or Retry (E9) | major | Patrick | 🟡 fixed, PR pending |
 | F4b | Run: only load failure has Retry; Stage 3 report §8 claims all four → fix code or correct in report | minor | – | ⬜ |
 | F5c | Only the run flow has a ViewModel (differs from Stage 2 MVVM plan): refactor or document | minor | Marten | ⬜ |
 | #65 | Calendar: same-day rows not sorted by time | cosmetic | Kristo | ✅ PR #67 |
@@ -112,6 +112,7 @@ Full steps in `report2.md` §3. Manual tests on the staging build. "Last result"
 - 2026-12-15 · Privacy policy and terms of service written; no-analytics decision documented (PR #74)
 - 2026-12-15 · CI runs unit tests and lint on every PR, not only the build (F5)
 - 2026-12-16 · Plans can be deleted from Edit plan (AC2 complete); finished workouts stay in the Calendar; message when no plans are left (#77)
+- 2026-12-17 · Calendar shows an error with Retry when activities can't be read, instead of crashing; tests in `CalendarLoadErrorTest` (#80)
 
 ## Notes for the report
 

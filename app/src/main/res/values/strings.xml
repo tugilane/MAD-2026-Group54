@@ -34,7 +34,6 @@
     <string name="run_precise_required">Precise location is needed to track a run. Allow precise location, then try again. You can also change this in app settings.</string>
     <string name="run_enable_gps">Turn on location and GPS, then try again. Your saved run is kept.</string>
     <string name="run_open_settings">Open settings</string>
-    <string name="run_retry">Retry</string>
     <string name="run_load_error">Could not load your run. Retry before starting another session.</string>
     <string name="run_command_failed">Could not update your run. Your saved progress is kept. Please try again.</string>
     <string name="run_pause">Pause</string>
@@ -96,6 +95,7 @@
     <string name="discard_workout_message">This workout and its sets will be deleted.</string>
     <string name="confirm_discard">Discard</string>
     <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
     <string name="workout_finish_requires_completed_set">Complete at least one valid set before finishing.</string>
     <string name="workout_finish_invalid_completed_set">Correct or uncheck invalid completed sets before finishing.</string>
     <string name="workout_set_reps_required">Enter at least one rep before completing this set.</string>
@@ -169,6 +169,7 @@
         <item>S</item>
     </string-array>
     <string name="calendar_no_activities">No activities on this day</string>
+    <string name="calendar_load_error">Could not load your activities. Your saved data is kept.</string>
     <!-- Read by screen readers on a calendar row: "double-tap to open details". -->
     <string name="calendar_open_details">Open details</string>
     <!-- Popup title: activity type and day, e.g. "Workout · Sunday, October 18". -->

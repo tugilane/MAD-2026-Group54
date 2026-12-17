@@ -96,7 +96,7 @@ internal fun RunScreen(
                 if (accessMessage != null && onOpenSettings != null) {
                     TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.run_open_settings)) }
                 }
-                if (state.loadFailed) SecondaryButton(R.string.run_retry, onRetry)
+                if (state.loadFailed) SecondaryButton(R.string.retry, onRetry)
             }
         }
         Spacer(Modifier.height(Dimens.spacingLarge))
