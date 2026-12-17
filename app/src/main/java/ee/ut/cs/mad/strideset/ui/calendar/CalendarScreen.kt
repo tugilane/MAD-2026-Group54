@@ -33,6 +33,8 @@ import java.time.YearMonth
  * @param activities all activities the caller has for the shown month (may include other days).
  * @param onActivityClick called with the row the user tapped; the caller opens its details.
  * @param today the day selected when the screen opens.
+ * @param loadFailed true when the activities could not be read; an error with Retry replaces the day list.
+ * @param onRetry called when the user taps Retry; the caller reads the activities again.
  */
 @Composable
 fun CalendarScreen(
@@ -41,7 +43,9 @@ fun CalendarScreen(
     activities: List<CalendarActivity>,
     onActivityClick: (CalendarActivity) -> Unit,
     modifier: Modifier = Modifier,
-    today: LocalDate = LocalDate.now()
+    today: LocalDate = LocalDate.now(),
+    loadFailed: Boolean = false,
+    onRetry: () -> Unit = {}
 ) {
     // rememberSaveable keeps the selected day when the phone is rotated or the app is
     // recreated.
@@ -97,11 +101,16 @@ fun CalendarScreen(
             Spacer(Modifier.height(Dimens.spacingLarge))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(Dimens.spacingLarge))
-            DayActivities(
-                date = selectedDate,
-                activities = selectedDayActivities,
-                onActivityClick = onActivityClick
-            )
+            if (loadFailed) {
+                // Not the day list: "No activities on this day" would look like the user's data is gone.
+                CalendarLoadError(onRetry = onRetry)
+            } else {
+                DayActivities(
+                    date = selectedDate,
+                    activities = selectedDayActivities,
+                    onActivityClick = onActivityClick
+                )
+            }
         }
     }
 }
@@ -148,6 +157,21 @@ private fun CalendarScreenEmptyPreview() {
             activities = emptyList(),
             onActivityClick = {},
             today = LocalDate.of(2026, 10, 18)
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun CalendarScreenLoadErrorPreview() {
+    StrideSetTheme {
+        CalendarScreen(
+            shownMonth = YearMonth.of(2026, 10),
+            onMonthChange = {},
+            activities = emptyList(),
+            onActivityClick = {},
+            today = LocalDate.of(2026, 10, 18),
+            loadFailed = true
         )
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import ee.ut.cs.mad.strideset.R
+import ee.ut.cs.mad.strideset.ui.components.SecondaryButton
 import ee.ut.cs.mad.strideset.ui.theme.Dimens
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import java.time.Instant
@@ -169,6 +170,22 @@ fun DayActivities(
                 ActivityRow(activity = activity, onClick = { onActivityClick(activity) })
             }
         }
+    }
+}
+
+/** Shown instead of the day list when the activities can't be read. [onRetry] should read them again. */
+@Composable
+fun CalendarLoadError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium)
+    ) {
+        Text(
+            text = stringResource(R.string.calendar_load_error),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        SecondaryButton(label = R.string.retry, onClick = onRetry)
     }
 }
 

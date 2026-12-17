@@ -1,5 +1,6 @@
 package ee.ut.cs.mad.strideset.ui
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,10 +46,13 @@ import ee.ut.cs.mad.strideset.ui.home.HomeScreen
 import ee.ut.cs.mad.strideset.ui.home.HomeTab
 import ee.ut.cs.mad.strideset.ui.theme.StrideSetTheme
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
+
+private const val TAG = "StrideSetApp"
 
 private enum class AppDestination(
     @param:StringRes val title: Int,
@@ -288,8 +293,24 @@ fun StrideSetApp(
                 val firstDay = gridDays[0]
                 val lastDay = gridDays[gridDays.size - 1]
 
-                val workoutsFlow = remember(calendarMonth) { finishedWorkouts(firstDay, lastDay) }
-                val runsFlow = remember(calendarMonth) { finishedRuns(firstDay, lastDay) }
+                // Retry adds 1. The attempt is a remember key below, so a new attempt clears the error and
+                // creates new flows, which reads the database again. Changing the month does the same.
+                var loadAttempt by remember { mutableIntStateOf(0) }
+                var loadFailed by remember(calendarMonth, loadAttempt) { mutableStateOf(false) }
+
+                // A flow that throws while it is collected would crash the app, so catch the error (E9).
+                val workoutsFlow = remember(calendarMonth, loadAttempt) {
+                    finishedWorkouts(firstDay, lastDay).catch { error ->
+                        Log.e(TAG, "Could not load the calendar's workouts", error)
+                        loadFailed = true
+                    }
+                }
+                val runsFlow = remember(calendarMonth, loadAttempt) {
+                    finishedRuns(firstDay, lastDay).catch { error ->
+                        Log.e(TAG, "Could not load the calendar's runs", error)
+                        loadFailed = true
+                    }
+                }
                 val workouts by workoutsFlow.collectAsState(initial = emptyList())
                 val runs by runsFlow.collectAsState(initial = emptyList())
 
@@ -313,6 +334,8 @@ fun StrideSetApp(
                         openedActivityId = activity.id
                         openedActivityIsRun = activity.isRun
                     },
+                    loadFailed = loadFailed,
+                    onRetry = { loadAttempt++ },
                 )
                 CalendarActivityDetails(
                     openedId = openedActivityId,
